@@ -270,11 +270,8 @@
   .drag {
     transition: transform 200ms var(--ease);
   }
-  .drag[data-swipe='known'] .flip {
-    outline: 2px solid var(--known);
-  }
-  .drag[data-swipe='unknown'] .flip {
-    outline: 2px solid var(--unknown);
+  .drag[data-swipe='commit'] .flip {
+    outline: 2px solid var(--accent);
   }
   .flip {
     position: relative;

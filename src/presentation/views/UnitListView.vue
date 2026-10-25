@@ -2,8 +2,7 @@
 import { computed, onMounted } from 'vue';
 import { RouterLink, useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { container } from '@/container';
-import MediaImage from '@/presentation/components/MediaImage.vue';
+import NumberBadge from '@/presentation/components/NumberBadge.vue';
 import SkeletonRows from '@/presentation/components/SkeletonRows.vue';
 import StateMessage from '@/presentation/components/StateMessage.vue';
 import { useUnitTitle } from '@/presentation/composables/useUnitTitle';
@@ -33,7 +32,7 @@ onMounted(async () => {
     <ul v-else class="card divide-y divide-line">
       <li v-for="summary in catalog.snapshot.units" :key="summary.unit.id">
         <RouterLink class="flex min-h-20 items-center gap-4 px-4 py-3" :to="{ name: 'unit', params: { unitId: summary.unit.id } }">
-          <MediaImage class="size-14 shrink-0 rounded-md" :src="container.media.unitImage(summary.unit)" :width="56" :height="56" />
+          <NumberBadge class="size-14 shrink-0" :value="summary.unit.order" />
           <span class="min-w-0 flex-1">
             <span class="block truncate font-medium">{{ unitTitle(summary.unit.title) }}</span>
             <span class="text-sm text-muted">{{ t('common.words', { n: summary.total }, summary.total) }}</span>

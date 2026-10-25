@@ -4,6 +4,8 @@ import { RouterLink, useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { container } from '@/container';
 import type { LibrarySnapshot } from '@/application/LibraryService';
+import { bookNumber } from '@/domain/books/bookNumber';
+import NumberBadge from '@/presentation/components/NumberBadge.vue';
 import StateMessage from '@/presentation/components/StateMessage.vue';
 import { useBooksStore } from '@/presentation/stores/books';
 import FavoritesView from './FavoritesView.vue';
@@ -56,9 +58,10 @@ onMounted(async () => {
     <template v-else>
       <StateMessage v-if="books.books.length === 0" kind="empty" :title="t('library.emptyTitle')" :body="t('library.emptyBody')" />
       <ul v-else class="divide-y divide-line border-y border-line">
-        <li v-for="book in books.books" :key="book.id">
-          <RouterLink class="flex min-h-16 items-center justify-between gap-4 py-3" :to="{ name: 'units', params: { bookId: book.id } }">
-            <span>
+        <li v-for="(book, index) in books.books" :key="book.id">
+          <RouterLink class="flex min-h-16 items-center gap-4 py-3" :to="{ name: 'units', params: { bookId: book.id } }">
+            <NumberBadge class="size-12 shrink-0" :value="bookNumber(book.id, index)" />
+            <span class="min-w-0 flex-1">
               <span class="block font-display text-xl font-semibold"><bdi lang="en">{{ book.title }}</bdi></span>
               <span v-if="snapshots.get(book.id)" class="text-sm text-muted">
                 {{ summaryOf(snapshots.get(book.id)!) }}

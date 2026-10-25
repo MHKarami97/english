@@ -4,8 +4,7 @@ import { RouterLink } from 'vue-router';
 import { I18nT, useI18n } from 'vue-i18n';
 import { ArrowRight } from '@lucide/vue';
 import { APP_NAME } from '@/config/app';
-import { container } from '@/container';
-import MediaImage from '@/presentation/components/MediaImage.vue';
+import NumberBadge from '@/presentation/components/NumberBadge.vue';
 import StateMessage from '@/presentation/components/StateMessage.vue';
 import TodayCard from '@/presentation/components/TodayCard.vue';
 import { useUnitTitle } from '@/presentation/composables/useUnitTitle';
@@ -52,7 +51,7 @@ onMounted(async () => {
         </div>
 
         <section v-if="catalog.continueTarget" aria-labelledby="continue-title" class="card mt-4 flex items-center gap-4 p-3">
-          <MediaImage class="size-16 shrink-0 rounded-md" :src="container.media.unitImage(catalog.continueTarget.unit)" :width="64" :height="64" />
+          <NumberBadge class="size-16 shrink-0" :value="catalog.continueTarget.unit.order" />
           <div class="min-w-0 flex-1">
             <h2 id="continue-title" class="text-sm font-medium text-muted">{{ t('home.continueTitle') }}</h2>
             <p class="truncate font-medium">{{ unitTitle(catalog.continueTarget.unit.title) }}</p>

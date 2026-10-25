@@ -4,6 +4,8 @@ import { RouterLink, useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { ArrowLeft, Check, ChevronLeft, ChevronRight, RotateCw, Star, X } from '@lucide/vue';
 import { container } from '@/container';
+import { directionOf, resolveInitialLocale } from '@/domain/i18n/locale';
+import { stepForArrowKey, type CardStep } from '@/domain/i18n/cardNavigation';
 import FlashCard from '@/presentation/components/FlashCard.vue';
 import StateMessage from '@/presentation/components/StateMessage.vue';
 import { useAudio } from '@/presentation/composables/useAudio';
@@ -11,13 +13,14 @@ import { useUnitTitle } from '@/presentation/composables/useUnitTitle';
 import { useBooksStore } from '@/presentation/stores/books';
 import { useStudyStore } from '@/presentation/stores/study';
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const unitTitle = useUnitTitle();
 const route = useRoute();
 const books = useBooksStore();
 const study = useStudyStore();
 const audio = useAudio();
 
+const direction = computed(() => directionOf(resolveInitialLocale(locale.value)));
 const flashCard = ref<InstanceType<typeof FlashCard> | null>(null);
 
 const total = computed(() => study.words.length);
@@ -44,6 +47,10 @@ onBeforeUnmount(() => {
   study.leave();
 });
 
+function go(step: CardStep): void {
+  study.goTo(study.index + (step === 'next' ? 1 : -1));
+}
+
 function refocus(event: MouseEvent): void {
   if (event.detail > 0) flashCard.value?.focus();
 }
@@ -59,10 +66,10 @@ function onKeydown(event: KeyboardEvent): void {
       study.flip();
       break;
     case 'ArrowLeft':
-      study.goTo(study.index - 1);
+      go(stepForArrowKey('left', direction.value));
       break;
     case 'ArrowRight':
-      study.goTo(study.index + 1);
+      go(stepForArrowKey('right', direction.value));
       break;
     case 'KeyP':
       study.playCurrent();
@@ -108,12 +115,12 @@ function onKeydown(event: KeyboardEvent): void {
 
     <template v-else-if="study.current">
       <div class="flex min-w-0 flex-1 flex-col justify-center py-3">
-        <FlashCard ref="flashCard" :word="study.current" :flipped="study.flipped" :swipeable="true" :audio-failed="audioFailed" @flip="study.flip()" @play="study.playCurrent()" @swipe="study.mark($event)" />
+        <FlashCard ref="flashCard" :word="study.current" :flipped="study.flipped" :swipeable="true" :audio-failed="audioFailed" @flip="study.flip()" @play="study.playCurrent()" @swipe="go" />
         <p class="mt-3 hidden text-center text-sm text-muted md:block">{{ t('study.hints') }}</p>
       </div>
 
       <div class="grid w-full min-w-0 grid-cols-[auto_minmax(0,1fr)_auto_minmax(0,1fr)_auto] items-center gap-1.5 sm:gap-2">
-        <button type="button" class="icon-btn" :aria-label="t('study.previous')" :disabled="study.index === 0" @click="study.goTo(study.index - 1)">
+        <button type="button" class="icon-btn" :aria-label="t('study.previous')" :disabled="study.index === 0" @click="go('previous')">
           <ChevronLeft class="size-6 rtl:-scale-x-100" aria-hidden="true" />
         </button>
         <button type="button" class="btn min-w-0 px-2 text-sm" @click="study.mark('unknown'); refocus($event)">
@@ -128,7 +135,7 @@ function onKeydown(event: KeyboardEvent): void {
           <Check class="size-5 shrink-0" aria-hidden="true" />
           <span class="truncate">{{ t('study.known') }}</span>
         </button>
-        <button type="button" class="icon-btn" :aria-label="t('study.next')" :disabled="study.index >= total - 1" @click="study.goTo(study.index + 1)">
+        <button type="button" class="icon-btn" :aria-label="t('study.next')" :disabled="study.index >= total - 1" @click="go('next')">
           <ChevronRight class="size-6 rtl:-scale-x-100" aria-hidden="true" />
         </button>
       </div>

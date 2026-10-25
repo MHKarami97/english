@@ -4,6 +4,8 @@ import { useI18n } from 'vue-i18n';
 import { Volume2 } from '@lucide/vue';
 import { container } from '@/container';
 import type { Word } from '@/domain/entities';
+import { directionOf, resolveInitialLocale } from '@/domain/i18n/locale';
+import { stepForSwipe, type CardStep } from '@/domain/i18n/cardNavigation';
 import ExampleSentence from './ExampleSentence.vue';
 import MediaImage from './MediaImage.vue';
 
@@ -11,8 +13,9 @@ const SWIPE_DISTANCE = 72;
 const SWIPE_HINT_DISTANCE = 36;
 
 const props = defineProps<{ word: Word; flipped: boolean; swipeable: boolean; audioFailed: boolean }>();
-const emit = defineEmits<{ flip: []; play: []; swipe: [direction: 'known' | 'unknown'] }>();
-const { t } = useI18n();
+const emit = defineEmits<{ flip: []; play: []; swipe: [step: CardStep] }>();
+const { t, locale } = useI18n();
+const direction = computed(() => directionOf(resolveInitialLocale(locale.value)));
 
 const stage = ref<HTMLElement | null>(null);
 const drag = ref<HTMLElement | null>(null);
@@ -43,7 +46,7 @@ function onPointerMove(event: PointerEvent): void {
   const limited = Math.max(-120, Math.min(120, deltaX));
   drag.value.style.transition = 'none';
   drag.value.style.transform = `translate3d(${limited}px, 0, 0)`;
-  drag.value.dataset.swipe = limited > SWIPE_HINT_DISTANCE ? 'known' : limited < -SWIPE_HINT_DISTANCE ? 'unknown' : '';
+  drag.value.dataset.swipe = Math.abs(limited) > SWIPE_HINT_DISTANCE ? 'commit' : '';
 }
 
 function endDrag(commit: boolean, event?: PointerEvent): void {
@@ -57,7 +60,7 @@ function endDrag(commit: boolean, event?: PointerEvent): void {
     drag.value.dataset.swipe = '';
   }
   if (Math.abs(deltaX) > 10) suppressClick = true;
-  if (commit && Math.abs(deltaX) >= SWIPE_DISTANCE) emit('swipe', deltaX > 0 ? 'known' : 'unknown');
+  if (commit && Math.abs(deltaX) >= SWIPE_DISTANCE) emit('swipe', stepForSwipe(deltaX < 0 ? 'left' : 'right', direction.value));
 }
 
 function onStageClick(): void {
