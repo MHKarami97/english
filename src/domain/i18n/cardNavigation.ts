@@ -15,3 +15,8 @@ export function stepForArrowKey(key: Side, direction: TextDirection): CardStep {
 export function stepForSwipe(dragged: Side, direction: TextDirection): CardStep {
   return stepForArrowKey(OPPOSITE[dragged], direction);
 }
+/** Physical edge the incoming card slides in from: 1 is the right edge, -1 is the left edge. */
+export function slideSign(step: CardStep, direction: TextDirection): 1 | -1 {
+  const nextEntersFromRight = direction === 'ltr';
+  return (step === 'next') === nextEntersFromRight ? 1 : -1;
+}

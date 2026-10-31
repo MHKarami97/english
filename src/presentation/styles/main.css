@@ -286,6 +286,9 @@
   [dir='rtl'] .flip[data-flipped='true'] {
     transform: rotateY(-180deg);
   }
+  .flip.flip-instant {
+    transition: none;
+  }
 
   [dir='rtl'] .face-back {
     transform: rotateY(-180deg);

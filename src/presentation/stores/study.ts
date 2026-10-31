@@ -3,6 +3,7 @@ import { defineStore } from 'pinia';
 import { container } from '@/container';
 import type { StudySession } from '@/application/StudyService';
 import type { Knowledge, UserWordState, Word } from '@/domain/entities';
+import type { CardStep } from '@/domain/i18n/cardNavigation';
 import { useSettingsStore } from './settings';
 
 export type StudyStatus = 'idle' | 'loading' | 'ready' | 'empty' | 'error';
@@ -16,6 +17,7 @@ export const useStudyStore = defineStore('study', () => {
   const index = ref(0);
   const flipped = ref(false);
   const finished = ref(false);
+  const lastStep = ref<CardStep>('next');
 
   const current = computed(() => words.value[index.value] ?? null);
   const next = computed(() => words.value[index.value + 1] ?? null);
@@ -57,6 +59,7 @@ export const useStudyStore = defineStore('study', () => {
 
   function goTo(target: number): void {
     if (target < 0 || target >= words.value.length) return;
+    lastStep.value = target > index.value ? 'next' : 'previous';
     index.value = target;
     flipped.value = false;
     finished.value = false;
@@ -102,7 +105,7 @@ export const useStudyStore = defineStore('study', () => {
   }
 
   return {
-    title, status, words, index, flipped, finished, current, next, currentState, knownCount,
+    title, status, words, index, flipped, finished, lastStep, current, next, currentState, knownCount,
     open, goTo, flip, mark, toggleFavorite, playCurrent, restart, leave,
   };
 });

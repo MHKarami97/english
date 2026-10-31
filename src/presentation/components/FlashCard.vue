@@ -1,18 +1,23 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, nextTick, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { Volume2 } from '@lucide/vue';
 import { container } from '@/container';
 import type { Word } from '@/domain/entities';
 import { directionOf, resolveInitialLocale } from '@/domain/i18n/locale';
-import { stepForSwipe, type CardStep } from '@/domain/i18n/cardNavigation';
+import { slideSign, stepForSwipe, type CardStep } from '@/domain/i18n/cardNavigation';
+import { CardSlideAnimator } from '@/presentation/animation/CardSlideAnimator';
 import ExampleSentence from './ExampleSentence.vue';
 import MediaImage from './MediaImage.vue';
 
 const SWIPE_DISTANCE = 72;
 const SWIPE_HINT_DISTANCE = 36;
+const MAX_DRAG = 120;
 
-const props = defineProps<{ word: Word; flipped: boolean; swipeable: boolean; audioFailed: boolean }>();
+const props = withDefaults(
+  defineProps<{ word: Word; flipped: boolean; swipeable: boolean; audioFailed: boolean; step?: CardStep; canStep?: (step: CardStep) => boolean }>(),
+  { step: 'next', canStep: undefined },
+);
 const emit = defineEmits<{ flip: []; play: []; swipe: [step: CardStep] }>();
 const { t, locale } = useI18n();
 const direction = computed(() => directionOf(resolveInitialLocale(locale.value)));
@@ -20,6 +25,8 @@ const direction = computed(() => directionOf(resolveInitialLocale(locale.value))
 const stage = ref<HTMLElement | null>(null);
 const drag = ref<HTMLElement | null>(null);
 const hasAudio = computed(() => container.media.audio(props.word) !== null);
+const instant = ref(false);
+const animator = new CardSlideAnimator();
 
 let pointerId: number | null = null;
 let startX = 0;
@@ -27,9 +34,10 @@ let startY = 0;
 let deltaX = 0;
 let tracking = false;
 let suppressClick = false;
+let exiting = false;
 
 function onPointerDown(event: PointerEvent): void {
-  if (!props.swipeable || event.pointerType === 'mouse' || pointerId !== null) return;
+  if (!props.swipeable || exiting || event.pointerType === 'mouse' || pointerId !== null) return;
   pointerId = event.pointerId;
   tracking = true;
   suppressClick = false;
@@ -43,7 +51,7 @@ function onPointerMove(event: PointerEvent): void {
   if (!tracking || !drag.value || event.pointerId !== pointerId) return;
   deltaX = event.clientX - startX;
   if (Math.abs(event.clientY - startY) > Math.abs(deltaX)) return;
-  const limited = Math.max(-120, Math.min(120, deltaX));
+  const limited = Math.max(-MAX_DRAG, Math.min(MAX_DRAG, deltaX));
   drag.value.style.transition = 'none';
   drag.value.style.transform = `translate3d(${limited}px, 0, 0)`;
   drag.value.dataset.swipe = Math.abs(limited) > SWIPE_HINT_DISTANCE ? 'commit' : '';
@@ -54,14 +62,56 @@ function endDrag(commit: boolean, event?: PointerEvent): void {
   tracking = false;
   if (event?.pointerId === pointerId) stage.value?.releasePointerCapture(event.pointerId);
   pointerId = null;
-  if (drag.value) {
-    drag.value.style.transition = '';
-    drag.value.style.transform = '';
-    drag.value.dataset.swipe = '';
-  }
   if (Math.abs(deltaX) > 10) suppressClick = true;
-  if (commit && Math.abs(deltaX) >= SWIPE_DISTANCE) emit('swipe', stepForSwipe(deltaX < 0 ? 'left' : 'right', direction.value));
+
+  const step = stepForSwipe(deltaX < 0 ? 'left' : 'right', direction.value);
+  const committed = commit && Math.abs(deltaX) >= SWIPE_DISTANCE && (props.canStep?.(step) ?? true);
+  if (committed) void commitSwipe(step);
+  else resetDrag();
 }
+
+function resetDrag(): void {
+  if (!drag.value) return;
+  drag.value.style.transition = '';
+  drag.value.style.transform = '';
+  drag.value.dataset.swipe = '';
+}
+
+async function commitSwipe(step: CardStep): Promise<void> {
+  const element = drag.value;
+  if (!element) {
+    emit('swipe', step);
+    return;
+  }
+  exiting = true;
+  const fromX = Math.max(-MAX_DRAG, Math.min(MAX_DRAG, deltaX));
+  const exitSign = slideSign(step, direction.value) === 1 ? -1 : 1;
+  resetDrag();
+  element.style.transition = 'none';
+  const wordId = props.word.id;
+  try {
+    await animator.exit(element, fromX, exitSign);
+  } finally {
+    exiting = false;
+  }
+  emit('swipe', step);
+  await nextTick();
+  if (props.word.id === wordId) animator.cancel(element);
+}
+
+watch(
+  () => props.word.id,
+  async () => {
+    const element = drag.value;
+    if (!element) return;
+    instant.value = true;
+    await nextTick();
+    animator.enter(element, slideSign(props.step, direction.value));
+    requestAnimationFrame(() => {
+      instant.value = false;
+    });
+  },
+);
 
 function onStageClick(): void {
   if (suppressClick) {
@@ -86,7 +136,7 @@ defineExpose({ focus: () => stage.value?.focus() });
     @click="onStageClick"
   >
     <div ref="drag" class="drag w-full will-change-transform">
-      <div class="flip w-full" :data-flipped="flipped">
+      <div class="flip w-full" :class="{ 'flip-instant': instant }" :data-flipped="flipped">
         <div class="face face-front w-full items-center justify-center overflow-x-hidden text-center" :inert="flipped">
           <MediaImage class="w-full max-w-full rounded-lg" :src="container.media.wordImage(word)" :width="4" :height="3" eager />
           <p class="headword max-w-full overflow-wrap-anywhere" lang="en" dir="ltr">{{ word.word }}</p>

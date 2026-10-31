@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { stepForArrowKey, stepForSwipe } from '@/domain/i18n/cardNavigation';
+import { slideSign, stepForArrowKey, stepForSwipe } from '@/domain/i18n/cardNavigation';
 
 describe('stepForArrowKey', () => {
   it('moves forward with ArrowRight in LTR', () => {
@@ -22,5 +22,13 @@ describe('stepForSwipe', () => {
   it('moves forward when the card is dragged right in RTL', () => {
     expect(stepForSwipe('right', 'rtl')).toBe('next');
     expect(stepForSwipe('left', 'rtl')).toBe('previous');
+  });
+});
+describe('slideSign', () => {
+  it('slides the next card in from the right in LTR and from the left in RTL', () => {
+    expect(slideSign('next', 'ltr')).toBe(1);
+    expect(slideSign('previous', 'ltr')).toBe(-1);
+    expect(slideSign('next', 'rtl')).toBe(-1);
+    expect(slideSign('previous', 'rtl')).toBe(1);
   });
 });

@@ -2,6 +2,7 @@ import type { Word } from '../entities';
 import { shuffle, type RandomSource } from '../random';
 import { buildCloze } from './cloze';
 import type { DistractorSelector, OptionKind } from './distractors';
+import { defaultHeadwordMasker, type DefinitionMasker } from './headwordMask';
 import {
   DefaultAnswerNormalizer,
   gradeOutcome,
@@ -37,22 +38,34 @@ export interface QuizStrategy<Q extends Question = Question> {
   grade(question: Q, answer: string, options: GradeOptions): Grade;
 }
 
-const optionFor = (kind: OptionKind, word: Word): ChoiceOption =>
-  kind === 'word'
-    ? { id: word.id, text: word.word }
-    : kind === 'definition'
-      ? { id: word.id, text: word.definition }
-      : { id: word.id, imageWordId: word.id };
-
 abstract class ChoiceStrategy<Q extends ChoiceQuestion> implements QuizStrategy<Q> {
   abstract readonly type: Q['type'];
   protected abstract readonly kind: OptionKind;
+
+  constructor(protected readonly masker: DefinitionMasker = defaultHeadwordMasker) {}
+
   abstract canBuild(word: Word): boolean;
   protected abstract compose(word: Word, options: readonly ChoiceOption[]): Q;
 
+  /** Definitions are masked per word so neither the prompt nor any option leaks its own headword. */
+  protected maskedDefinition(word: Word): string {
+    return this.masker.mask(word.definition, word.word);
+  }
+
+  private optionFor(word: Word): ChoiceOption {
+    switch (this.kind) {
+      case 'word':
+        return { id: word.id, text: word.word };
+      case 'definition':
+        return { id: word.id, text: this.maskedDefinition(word) };
+      default:
+        return { id: word.id, imageWordId: word.id };
+    }
+  }
+
   async build(word: Word, context: BuildContext): Promise<Q> {
     const distractors = await context.selector.select(word, this.kind, context.optionCount - 1);
-    const options = shuffle([word, ...distractors], context.random).map((candidate) => optionFor(this.kind, candidate));
+    const options = shuffle([word, ...distractors], context.random).map((candidate) => this.optionFor(candidate));
     return this.compose(word, options);
   }
 
@@ -68,7 +81,7 @@ export class McqDefinitionToWordStrategy extends ChoiceStrategy<McqDefinitionToW
     return word.definition.length > 0;
   }
   protected compose(word: Word, options: readonly ChoiceOption[]): McqDefinitionToWord {
-    return { id: `${this.type}:${word.id}`, type: this.type, wordId: word.id, answerLabel: word.word, prompt: word.definition, options, correctOptionId: word.id };
+    return { id: `${this.type}:${word.id}`, type: this.type, wordId: word.id, answerLabel: word.word, prompt: this.maskedDefinition(word), options, correctOptionId: word.id };
   }
 }
 
@@ -116,13 +129,16 @@ export class ClozeChoiceStrategy extends ChoiceStrategy<ClozeChoice> {
   protected compose(word: Word, options: readonly ChoiceOption[]): ClozeChoice {
     const parts = buildCloze(word);
     if (!parts) throw new Error(`No cloze for ${word.id}`);
-    return { id: `${this.type}:${word.id}`, type: this.type, wordId: word.id, answerLabel: parts.answer, before: parts.before, after: parts.after, hint: word.definition, options, correctOptionId: word.id };
+    return { id: `${this.type}:${word.id}`, type: this.type, wordId: word.id, answerLabel: parts.answer, before: parts.before, after: parts.after, hint: this.maskedDefinition(word), options, correctOptionId: word.id };
   }
 }
 
 export class ClozeTypingStrategy implements QuizStrategy<ClozeTyping> {
   readonly type = 'cloze-typing';
-  constructor(private readonly normalizer: AnswerNormalizer = new DefaultAnswerNormalizer()) {}
+  constructor(
+    private readonly normalizer: AnswerNormalizer = new DefaultAnswerNormalizer(),
+    private readonly masker: DefinitionMasker = defaultHeadwordMasker,
+  ) {}
 
   canBuild(word: Word): boolean {
     return buildCloze(word) !== null;
@@ -138,7 +154,7 @@ export class ClozeTypingStrategy implements QuizStrategy<ClozeTyping> {
       answerLabel: parts.answer,
       before: parts.before,
       after: parts.after,
-      hint: word.definition,
+      hint: this.masker.mask(word.definition, word.word),
       alternative: parts.inflected ? parts.headword : null,
     };
   }

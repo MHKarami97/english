@@ -47,6 +47,10 @@ onBeforeUnmount(() => {
   study.leave();
 });
 
+function canGo(step: CardStep): boolean {
+  return step === 'next' ? study.index < total.value - 1 : study.index > 0;
+}
+
 function go(step: CardStep): void {
   study.goTo(study.index + (step === 'next' ? 1 : -1));
 }
@@ -115,7 +119,7 @@ function onKeydown(event: KeyboardEvent): void {
 
     <template v-else-if="study.current">
       <div class="flex min-w-0 flex-1 flex-col justify-center py-3">
-        <FlashCard ref="flashCard" :word="study.current" :flipped="study.flipped" :swipeable="true" :audio-failed="audioFailed" @flip="study.flip()" @play="study.playCurrent()" @swipe="go" />
+        <FlashCard ref="flashCard" :word="study.current" :flipped="study.flipped" :swipeable="true" :step="study.lastStep" :can-step="canGo" :audio-failed="audioFailed" @flip="study.flip()" @play="study.playCurrent()" @swipe="go" />
         <p class="mt-3 hidden text-center text-sm text-muted md:block">{{ t('study.hints') }}</p>
       </div>
 
