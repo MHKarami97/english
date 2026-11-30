@@ -5,8 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>%APP_NAME% - 4000 Essential English Words</title>
     <meta name="description" content="%APP_DESCRIPTION%" />
-    <meta name="theme-color" content="#f6f1e7" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#16130f" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f6f1e7" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="%APP_NAME%" />
     <meta property="og:title" content="%APP_NAME% - 4000 Essential English Words" />
@@ -24,6 +25,10 @@
             (stored === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
           document.documentElement.classList.toggle('dark', dark);
           document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+          var themeMeta = document.querySelector('meta[name="theme-color"]');
+          if (themeMeta) themeMeta.setAttribute('content', dark ? '#16130f' : '#f6f1e7');
+          var statusMeta = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
+          if (statusMeta) statusMeta.setAttribute('content', dark ? 'black-translucent' : 'default');
         } catch (_) {}
         try {
           const english = localStorage.getItem('lexi-locale') === 'en';

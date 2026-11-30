@@ -7,6 +7,7 @@ import { setLocale, type Locale } from '@/presentation/i18n';
 export type ThemeChoice = 'system' | 'light' | 'dark';
 
 const THEME_STORAGE_KEY = 'lexi-theme';
+const THEME_COLORS = { light: '#f6f1e7', dark: '#16130f' } as const;
 
 function readTheme(): ThemeChoice {
   try {
@@ -17,10 +18,26 @@ function readTheme(): ThemeChoice {
   }
 }
 
-function applyTheme(choice: ThemeChoice): void {
+function syncThemeMeta(dark: boolean): void {
+  const color = dark ? THEME_COLORS.dark : THEME_COLORS.light;
+  let meta = document.querySelector('meta[name="theme-color"]');
+  if (!meta) {
+    meta = document.createElement('meta');
+    meta.setAttribute('name', 'theme-color');
+    document.head.appendChild(meta);
+  }
+  meta.removeAttribute('media');
+  meta.setAttribute('content', color);
+
+  const iosStatus = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
+  if (iosStatus) iosStatus.setAttribute('content', dark ? 'black-translucent' : 'default');
+}
+
+export function applyTheme(choice: ThemeChoice): void {
   const dark = choice === 'dark' || (choice === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
   document.documentElement.classList.toggle('dark', dark);
   document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+  syncThemeMeta(dark);
 }
 
 export const useSettingsStore = defineStore('settings', () => {
@@ -29,6 +46,7 @@ export const useSettingsStore = defineStore('settings', () => {
   const uiLanguage = ref<Locale>('fa');
 
   async function init(): Promise<void> {
+    applyTheme(theme.value);
     autoPlayOnFlip.value = await container.settings.get(SettingKey.autoPlayOnFlip, false);
     const storedLocale = await container.settings.get<string | null>(SettingKey.uiLanguage, null);
     if (storedLocale === 'fa' || storedLocale === 'en') {

@@ -1,10 +1,12 @@
+import { existsSync } from 'node:fs';
 import { execFile } from 'node:child_process';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
 
 const execFileAsync = promisify(execFile);
-const OUT_ROOT = join(process.cwd(), 'public', 'data');
+const SIBLING_DATA_REPO = join(process.cwd(), '..', 'english-word', 'data');
+const OUT_ROOT = process.argv[2] || (existsSync(SIBLING_DATA_REPO) ? SIBLING_DATA_REPO : join(process.cwd(), 'public', 'data'));
 const VAHID_BASE = 'https://cdn.jsdelivr.net/gh/VahidN/EnglishToPersianDictionaries@master/Dictionaries';
 const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 

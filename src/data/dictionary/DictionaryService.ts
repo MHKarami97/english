@@ -1,3 +1,8 @@
+import {
+  CONTENT_CDN_DATA_BASE,
+  CONTENT_FALLBACK_DATA_BASE,
+  fetchWithDataFallback,
+} from '@/config/contentSource';
 import type { DictionaryEntry } from '@/domain/stories/models';
 
 export interface OnlineWordDetail {
@@ -30,13 +35,15 @@ export class DictionaryService {
   private loadPromise: Promise<readonly DictionaryEntry[]> | null = null;
   private byWord = new Map<string, DictionaryEntry>();
 
-  constructor(private readonly baseUrl: string = typeof import.meta !== 'undefined' ? (import.meta.env?.BASE_URL ?? '/') : '/') {}
+  constructor(
+    private readonly primaryBase: string = CONTENT_CDN_DATA_BASE,
+    private readonly fallbackBase: string | null = CONTENT_FALLBACK_DATA_BASE,
+  ) {}
 
   async ensureLoaded(): Promise<readonly DictionaryEntry[]> {
     if (!this.loadPromise) {
-      this.loadPromise = fetch(`${this.baseUrl}data/dictionary/en-fa.json`)
+      this.loadPromise = fetchWithDataFallback('dictionary/en-fa.json', this.primaryBase, this.fallbackBase)
         .then(async (response) => {
-          if (!response.ok) throw new Error(`Dictionary failed (HTTP ${response.status})`);
           const entries = (await response.json()) as DictionaryEntry[];
           this.byWord = new Map(entries.map((entry) => [entry.w.toLowerCase(), entry]));
           return entries;

@@ -1,14 +1,22 @@
+import {
+  CONTENT_CDN_DATA_BASE,
+  CONTENT_FALLBACK_DATA_BASE,
+  fetchWithDataFallback,
+} from '@/config/contentSource';
 import type { StoryDetail, StorySummary } from '@/domain/stories/models';
 
 export class HttpStoryRepository {
   private indexPromise: Promise<readonly StorySummary[]> | null = null;
   private readonly cache = new Map<string, Promise<StoryDetail>>();
 
-  constructor(private readonly baseUrl: string = typeof import.meta !== 'undefined' ? (import.meta.env?.BASE_URL ?? '/') : '/') {}
+  constructor(
+    private readonly primaryBase: string = CONTENT_CDN_DATA_BASE,
+    private readonly fallbackBase: string | null = CONTENT_FALLBACK_DATA_BASE,
+  ) {}
 
   list(): Promise<readonly StorySummary[]> {
     if (!this.indexPromise) {
-      this.indexPromise = this.fetchJson<readonly StorySummary[]>(`${this.baseUrl}data/stories/index.json`).catch((error) => {
+      this.indexPromise = this.fetchJson<readonly StorySummary[]>('stories/index.json').catch((error) => {
         this.indexPromise = null;
         throw error;
       });
@@ -19,7 +27,7 @@ export class HttpStoryRepository {
   get(storyId: string): Promise<StoryDetail> {
     let pending = this.cache.get(storyId);
     if (!pending) {
-      pending = this.fetchJson<StoryDetail>(`${this.baseUrl}data/stories/${encodeURIComponent(storyId)}.json`).catch((error) => {
+      pending = this.fetchJson<StoryDetail>(`stories/${storyId}.json`).catch((error) => {
         this.cache.delete(storyId);
         throw error;
       });
@@ -28,9 +36,8 @@ export class HttpStoryRepository {
     return pending;
   }
 
-  private async fetchJson<T>(url: string): Promise<T> {
-    const response = await fetch(url);
-    if (!response.ok) throw new Error(`Failed to fetch ${url} (HTTP ${response.status})`);
+  private async fetchJson<T>(relativePath: string): Promise<T> {
+    const response = await fetchWithDataFallback(relativePath, this.primaryBase, this.fallbackBase);
     return (await response.json()) as T;
   }
 }

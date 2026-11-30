@@ -1,4 +1,4 @@
-import { CONTENT_CDN_BASE, resolveBookAssetUrl } from '@/config/contentSource';
+import { CONTENT_CDN_DATA_BASE, resolveBookAssetUrl } from '@/config/contentSource';
 import type { BookRepository } from '@/domain/contracts';
 import { ManifestUnavailableError } from '@/domain/download/errors';
 import type { MediaManifest } from '@/domain/download/models';
@@ -20,7 +20,7 @@ export class HttpMediaManifestRepository implements MediaManifestRepository {
 
   constructor(
     private readonly books: BookRepository,
-    private readonly contentBase: string = CONTENT_CDN_BASE,
+    private readonly contentBase: string = CONTENT_CDN_DATA_BASE,
   ) {}
 
   get(bookId: string, options: { readonly fresh?: boolean } = {}): Promise<MediaManifest> {

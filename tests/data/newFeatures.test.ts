@@ -37,7 +37,7 @@ describe('DictionaryService', () => {
     ];
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify(sample), { status: 200 })));
 
-    const dict = new DictionaryService('/');
+    const dict = new DictionaryService('/primary', null);
     expect((await dict.lookup('Abandoned!'))?.w).toBe('abandon');
     expect((await dict.lookup('journeys'))?.fa).toContain('سفر');
     expect((await dict.search('سفر')).map((entry) => entry.w)).toEqual(['journey']);
@@ -56,7 +56,7 @@ describe('HttpStoryRepository', () => {
       .mockResolvedValueOnce(new Response(JSON.stringify({ id: 'fox-and-wolf', title: 'Fox And Wolf', sections: [], questions: [], glossary: [] }), { status: 200 }));
     vi.stubGlobal('fetch', fetchMock);
 
-    const repo = new HttpStoryRepository('/');
+    const repo = new HttpStoryRepository('/primary', null);
     const list = await repo.list();
     const detail = await repo.get('fox-and-wolf');
     await repo.get('fox-and-wolf');

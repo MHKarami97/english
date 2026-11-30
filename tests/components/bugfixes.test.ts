@@ -15,6 +15,7 @@ vi.mock('@/presentation/stores/pwa', () => ({
 import MediaImage from '@/presentation/components/MediaImage.vue';
 import TypingQuestionView from '@/presentation/components/TypingQuestionView.vue';
 import UpdateToast from '@/presentation/components/UpdateToast.vue';
+import { applyTheme } from '@/presentation/stores/settings';
 import { createTestI18n } from '../helpers/i18n';
 
 describe('Component bugfix regressions', () => {
@@ -63,5 +64,15 @@ describe('Component bugfix regressions', () => {
     expect(wrapper.text()).toContain('A new version is ready.');
     expect(wrapper.text()).toContain('Update');
     expect(wrapper.text()).toContain('Later');
+  });
+
+  it('applyTheme updates meta theme-color for dark and light modes', () => {
+    applyTheme('dark');
+    expect(document.documentElement.classList.contains('dark')).toBe(true);
+    expect(document.querySelector('meta[name="theme-color"]')?.getAttribute('content')).toBe('#16130f');
+
+    applyTheme('light');
+    expect(document.documentElement.classList.contains('dark')).toBe(false);
+    expect(document.querySelector('meta[name="theme-color"]')?.getAttribute('content')).toBe('#f6f1e7');
   });
 });

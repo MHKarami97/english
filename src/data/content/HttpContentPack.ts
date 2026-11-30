@@ -1,4 +1,4 @@
-import { CONTENT_CDN_BASE, CONTENT_FALLBACK_BASE, resolveBookAssetUrl } from '@/config/contentSource';
+import { CONTENT_CDN_DATA_BASE, CONTENT_FALLBACK_DATA_BASE, resolveBookAssetUrl } from '@/config/contentSource';
 import type { ContentPack, LoadedContent } from '@/domain/contracts';
 import type { BookRef } from '@/domain/entities';
 import type { RawBookData } from '@/domain/raw';
@@ -18,8 +18,8 @@ async function hashText(text: string): Promise<string> {
 export class HttpContentPack implements ContentPack {
   constructor(
     readonly book: BookRef,
-    private readonly contentBase: string = CONTENT_CDN_BASE,
-    private readonly fallbackBase: string | null = CONTENT_FALLBACK_BASE,
+    private readonly contentBase: string = CONTENT_CDN_DATA_BASE,
+    private readonly fallbackBase: string | null = CONTENT_FALLBACK_DATA_BASE,
     private readonly localBase: string = typeof import.meta !== 'undefined' ? (import.meta.env?.BASE_URL ?? '/') : '/',
   ) {}
 

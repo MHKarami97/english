@@ -1,11 +1,11 @@
-import { CONTENT_CDN_BASE, resolveBookAssetUrl } from '@/config/contentSource';
+import { CONTENT_CDN_DATA_BASE, resolveBookAssetUrl } from '@/config/contentSource';
 import type { BookRef, Unit, Word } from '@/domain/entities';
 import type { MediaLocator } from '@/domain/download/ports';
 
 export class MediaUrlResolver implements MediaLocator {
   private readonly books = new Map<string, Pick<BookRef, 'path' | 'source'>>();
 
-  constructor(private readonly contentBase: string = CONTENT_CDN_BASE) {}
+  constructor(private readonly contentBase: string = CONTENT_CDN_DATA_BASE) {}
 
   register(books: readonly BookRef[]): void {
     books.forEach((book) => this.books.set(book.id, { path: book.path, source: book.source }));

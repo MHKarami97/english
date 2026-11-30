@@ -8,17 +8,21 @@ import { createPartialResponse, RangeRequestsPlugin } from 'workbox-range-reques
 import { NavigationRoute, registerRoute } from 'workbox-routing';
 import { CacheFirst, NetworkOnly, StaleWhileRevalidate } from 'workbox-strategies';
 import { APP_CACHE_PREFIX, CURRENT_CACHES, CacheName, DOWNLOAD_REQUEST_HEADER } from './config/cacheNames';
-import { CONTENT_CDN_ORIGIN } from './config/contentSource';
+import { CONTENT_CDN_ORIGIN, CONTENT_FALLBACK_ORIGIN } from './config/contentSource';
 
 declare let self: ServiceWorkerGlobalScope;
 
 const ASSET_DOMAIN = new URL(CONTENT_CDN_ORIGIN).hostname;
+const FALLBACK_DOMAIN = new URL(CONTENT_FALLBACK_ORIGIN).hostname;
 
-const CDN_BOOK_PREFIX = /^\/gh\/MHKarami97\/english-word@[^/]+\/data\/old-books\/[^/]+/;
-const AUDIO_PATH = new RegExp(`${CDN_BOOK_PREFIX.source}\\/audio\\/.+\\.(mp3|ogg|m4a|wav)$`, 'i');
-const IMAGE_PATH = new RegExp(`${CDN_BOOK_PREFIX.source}\\/images\\/.+\\.(jpe?g|png|webp|avif|gif|svg)$`, 'i');
+const CDN_DATA_PREFIX = /^\/gh\/MHKarami97\/english-word@[^/]+\/data/;
+const FALLBACK_DATA_PREFIX = /^\/english-word\/data/;
+const AUDIO_PATH = new RegExp(`${CDN_DATA_PREFIX.source}\\/(?:old-books|2nd-edition)\\/[^/]+\\/audio\\/.+\\.(mp3|ogg|m4a|wav)$`, 'i');
+const IMAGE_PATH = new RegExp(`${CDN_DATA_PREFIX.source}\\/(?:old-books|2nd-edition)\\/[^/]+\\/images\\/.+\\.(jpe?g|png|webp|avif|gif|svg)$`, 'i');
 const LOCAL_CONTENT_PATH = /^\/data\/(books\.json|packs\/[^/]+\/(data|media-manifest)\.json|stories\/.+\.json|dictionary\/.+\.json)$/;
-const EXTERNAL_CONTENT_PATH = new RegExp(`${CDN_BOOK_PREFIX.source}\\/(data|media-manifest)\\.json$`);
+const CONTENT_JSON_SUFFIX = '\\/(?:(?:old-books|2nd-edition)\\/[^/]+\\/(?:data|media-manifest)|packs\\/[^/]+\\/(?:data|media-manifest)|stories\\/.+|dictionary\\/.+)\\.json$';
+const CDN_CONTENT_PATH = new RegExp(`${CDN_DATA_PREFIX.source}${CONTENT_JSON_SUFFIX}`);
+const FALLBACK_CONTENT_PATH = new RegExp(`${FALLBACK_DATA_PREFIX.source}${CONTENT_JSON_SUFFIX}`);
 
 const THIRTY_DAYS = 60 * 60 * 24 * 30;
 
@@ -99,12 +103,14 @@ registerRoute(
 );
 
 registerRoute(
-  ({ url }) => url.hostname === ASSET_DOMAIN && EXTERNAL_CONTENT_PATH.test(url.pathname),
+  ({ url }) =>
+    (url.hostname === ASSET_DOMAIN && CDN_CONTENT_PATH.test(url.pathname)) ||
+    (url.hostname === FALLBACK_DOMAIN && FALLBACK_CONTENT_PATH.test(url.pathname)),
   new StaleWhileRevalidate({
     cacheName: CacheName.content,
     plugins: [
       new CacheableResponsePlugin({ statuses: [200] }),
-      new ExpirationPlugin({ maxEntries: 30, maxAgeSeconds: THIRTY_DAYS }),
+      new ExpirationPlugin({ maxEntries: 180, maxAgeSeconds: THIRTY_DAYS }),
     ],
   }),
 );
