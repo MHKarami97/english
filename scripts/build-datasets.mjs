@@ -258,7 +258,7 @@ async function main() {
       collocationItems.push({
         en: col,
         pron: pos,
-        desc: `Common collocation with "${word}" — ${def}`,
+        desc: `Common collocation with "${word}" - ${def}`,
         exam: highlightTerm(ex, word),
         fa: fa ? `${word}: ${fa}` : '',
         image: '',
@@ -268,14 +268,14 @@ async function main() {
   }
 
   const oxfordUnits = chunk(oxfordWords, 50).map((wordlist, i) => ({
-    en: `Oxford 3000 — Set ${i + 1}`,
+    en: `Oxford 3000 - Set ${i + 1}`,
     image: '',
     wordlist,
   }));
   await writeJson('packs/oxford/data.json', { flashcard: oxfordUnits });
 
   const collocationUnits = chunk(collocationItems.slice(0, 1200), 40).map((wordlist, i) => ({
-    en: `Collocations — Set ${i + 1}`,
+    en: `Collocations - Set ${i + 1}`,
     image: '',
     wordlist,
   }));
@@ -404,7 +404,7 @@ async function main() {
     slangItems.push({
       en: w,
       pron: 'slang',
-      desc: en.join(' — ') || 'Informal chat & everyday abbreviation.',
+      desc: en.join(' - ') || 'Informal chat & everyday abbreviation.',
       exam: '',
       fa: fa.slice(0, 3).join('، '),
       image: '',
@@ -475,8 +475,8 @@ async function main() {
     { en: 'Travel & Airport', image: '', wordlist: travelItems },
     { en: 'Movies & Cinema', image: '', wordlist: cinemaItems },
     { en: 'Chat Slang & Everyday Talk', image: '', wordlist: slangItems.slice(0, 120) },
-    ...chunk(proverbItems.slice(0, 160), 40).map((wl, i) => ({ en: `Proverbs & Sayings — ${i + 1}`, image: '', wordlist: wl })),
-    ...chunk(popularIdioms, 50).map((wl, i) => ({ en: `Common Idioms — Set ${i + 1}`, image: '', wordlist: wl })),
+    ...chunk(proverbItems.slice(0, 160), 40).map((wl, i) => ({ en: `Proverbs & Sayings - ${i + 1}`, image: '', wordlist: wl })),
+    ...chunk(popularIdioms, 50).map((wl, i) => ({ en: `Common Idioms - Set ${i + 1}`, image: '', wordlist: wl })),
   ].filter((u) => u.wordlist.length > 0);
   await writeJson('packs/idioms/data.json', { flashcard: idiomUnits });
 
@@ -497,7 +497,7 @@ async function main() {
     dailySentences.push({
       en: w,
       pron: 'daily sentence',
-      desc: fa.slice(0, 2).join(' — '),
+      desc: fa.slice(0, 2).join(' - '),
       exam: '',
       fa: fa.slice(0, 2).join('، '),
       image: '',
@@ -513,7 +513,7 @@ async function main() {
     sentSeen.add(text.toLowerCase());
     shortQuotes.push({
       en: text,
-      pron: `quote — ${author}`,
+      pron: `quote - ${author}`,
       desc: `Famous quote by ${author}`,
       exam: '',
       fa: '',
@@ -522,8 +522,8 @@ async function main() {
     });
   }
   const sentenceUnits = [
-    ...chunk(dailySentences, 45).map((wl, i) => ({ en: `Everyday Sentences — Set ${i + 1}`, image: '', wordlist: wl })),
-    ...chunk(shortQuotes, 40).map((wl, i) => ({ en: `Notable Quotes — Set ${i + 1}`, image: '', wordlist: wl })),
+    ...chunk(dailySentences, 45).map((wl, i) => ({ en: `Everyday Sentences - Set ${i + 1}`, image: '', wordlist: wl })),
+    ...chunk(shortQuotes, 40).map((wl, i) => ({ en: `Notable Quotes - Set ${i + 1}`, image: '', wordlist: wl })),
   ].filter((u) => u.wordlist.length > 0);
   await writeJson('packs/sentences/data.json', { flashcard: sentenceUnits });
 
