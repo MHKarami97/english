@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router';
-import { CalendarCheck, Dumbbell, House, Library, Settings } from '@lucide/vue';
+import { BookA, BookOpen, CalendarCheck, Dumbbell, House, Library, MessageSquareQuote, Settings } from '@lucide/vue';
 import { APP_NAME } from '@/config/app';
 import { useI18n } from 'vue-i18n';
 
@@ -8,11 +8,18 @@ defineProps<{ hideOnPhone: boolean }>();
 
 const { t } = useI18n();
 
-const items = [
-  { to: '/', key: 'nav.home', icon: House },
+const mobileItems = [
   { to: '/library', key: 'nav.library', icon: Library },
   { to: '/today', key: 'nav.today', icon: CalendarCheck },
   { to: '/practice', key: 'nav.practice', icon: Dumbbell },
+  { to: '/stories', key: 'nav.stories', icon: BookOpen },
+  { to: '/library/sentences', key: 'nav.sentences', icon: MessageSquareQuote },
+  { to: '/dictionary', key: 'nav.dictionary', icon: BookA },
+] as const;
+
+const desktopItems = [
+  { to: '/', key: 'nav.home', icon: House },
+  ...mobileItems,
   { to: '/settings', key: 'nav.settings', icon: Settings },
 ] as const;
 </script>
@@ -20,12 +27,26 @@ const items = [
 <template>
   <nav
     :aria-label="t('nav.main')"
-    class="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:sticky md:inset-auto md:top-0 md:flex md:h-dvh md:w-20 md:shrink-0 md:flex-col md:border-t-0 md:border-e md:pb-0 lg:w-60"
+    class="fixed inset-x-0 bottom-0 z-20 md:sticky md:inset-auto md:top-0 md:flex md:h-dvh md:w-20 md:shrink-0 md:flex-col md:border-e md:border-line md:bg-surface lg:w-60"
     :class="{ 'max-md:hidden': hideOnPhone }"
   >
     <p class="hidden px-6 pt-8 pb-4 font-display text-xl font-semibold lg:block">{{ APP_NAME }}</p>
-    <ul class="grid grid-cols-5 md:flex md:flex-col md:gap-1 md:p-3">
-      <li v-for="item in items" :key="item.to">
+
+    <!-- Mobile floating pill dock -->
+    <div class="mx-2.5 mb-[max(0.55rem,env(safe-area-inset-bottom))] rounded-2xl border border-line/80 bg-surface/92 px-1 py-1 shadow-lg backdrop-blur-md md:hidden">
+      <ul class="grid grid-cols-6 gap-0.5">
+        <li v-for="item in mobileItems" :key="item.to">
+          <RouterLink :to="item.to" class="nav-link nav-link-mobile">
+            <component :is="item.icon" class="size-[18px] shrink-0" aria-hidden="true" />
+            <span class="truncate">{{ t(item.key) }}</span>
+          </RouterLink>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Desktop sidebar -->
+    <ul class="hidden md:flex md:flex-col md:gap-1 md:p-3">
+      <li v-for="item in desktopItems" :key="item.to">
         <RouterLink :to="item.to" class="nav-link">
           <component :is="item.icon" class="size-5 shrink-0" aria-hidden="true" />
           <span>{{ t(item.key) }}</span>

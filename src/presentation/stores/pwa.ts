@@ -20,7 +20,11 @@ export const usePwaStore = defineStore('pwa', () => {
   }
 
   async function applyUpdate(): Promise<void> {
+    needRefresh.value = false;
     await updateServiceWorker?.(true);
+    setTimeout(() => {
+      window.location.reload();
+    }, 600);
   }
 
   function dismiss(): void {

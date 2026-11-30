@@ -20,7 +20,7 @@ const settings = useSettingsStore();
 const pwa = usePwaStore();
 const online = useOnline();
 const immersive = computed(() => route.meta.immersive === true);
-const showTopBar = computed(() => books.phase === 'ready' && !immersive.value && route.name !== 'search');
+const showTopBar = computed(() => books.phase === 'ready' && !immersive.value);
 
 onMounted(() => {
   void settings.init();
@@ -44,11 +44,15 @@ onMounted(() => {
       </p>
       <BackupReminderBanner v-if="books.phase === 'ready' && !immersive" />
       <main
-        class="pb-[calc(5rem+env(safe-area-inset-bottom))] md:pb-8"
+        class="pb-[calc(5.75rem+env(safe-area-inset-bottom))] md:pb-8"
         :class="{ 'max-md:pb-[env(safe-area-inset-bottom)]': immersive }"
       >
         <ImportScreen v-if="books.phase !== 'ready'" />
-        <RouterView v-else :key="books.dataVersion" />
+        <RouterView v-else v-slot="{ Component, route: currentRoute }">
+          <Transition name="page" mode="out-in">
+            <component :is="Component" :key="`${books.dataVersion}:${currentRoute.path}`" />
+          </Transition>
+        </RouterView>
       </main>
     </div>
     <UpdateToast />
