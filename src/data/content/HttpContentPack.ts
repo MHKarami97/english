@@ -31,24 +31,41 @@ export class HttpContentPack implements ContentPack {
 
   private async fetchWithFallback(signal?: AbortSignal): Promise<Response> {
     const primaryUrl = resolveBookAssetUrl(this.book, 'data.json', this.contentBase, this.localBase);
-    const canFallback = this.book.source !== 'local' && Boolean(this.fallbackBase) && this.fallbackBase !== this.contentBase;
+    const fallbackUrls: string[] = [];
+    if (this.book.source === 'local') {
+      const normalizedBook = { ...this.book, source: 'cdn' as const, path: this.book.path.replace(/^data\/(?=packs\/)/, '') };
+      fallbackUrls.push(resolveBookAssetUrl(normalizedBook, 'data.json', this.contentBase, this.localBase));
+    }
+    if (this.fallbackBase && this.fallbackBase !== this.contentBase) {
+      const normalizedBook = this.book.source === 'local'
+        ? { ...this.book, source: 'cdn' as const, path: this.book.path.replace(/^data\/(?=packs\/)/, '') }
+        : this.book;
+      fallbackUrls.push(resolveBookAssetUrl(normalizedBook, 'data.json', this.fallbackBase, this.localBase));
+    }
+
+    let lastStatus = 0;
     try {
       const response = await fetch(primaryUrl, { signal });
       if (response.ok) return response;
-      if (!canFallback) {
+      lastStatus = response.status;
+      if (fallbackUrls.length === 0) {
         throw new Error(`Could not load ${this.book.id} (HTTP ${response.status})`);
       }
     } catch (error) {
-      if (signal?.aborted || !canFallback) {
+      if (signal?.aborted || fallbackUrls.length === 0) {
         throw error;
       }
     }
 
-    const fallbackUrl = resolveBookAssetUrl(this.book, 'data.json', this.fallbackBase ?? this.contentBase, this.localBase);
-    const fallbackResponse = await fetch(fallbackUrl, { signal });
-    if (!fallbackResponse.ok) {
-      throw new Error(`Could not load ${this.book.id} (HTTP ${fallbackResponse.status})`);
+    for (const url of fallbackUrls) {
+      try {
+        const res = await fetch(url, { signal });
+        if (res.ok) return res;
+        lastStatus = res.status;
+      } catch (error) {
+        if (signal?.aborted) throw error;
+      }
     }
-    return fallbackResponse;
+    throw new Error(`Could not load ${this.book.id} (HTTP ${lastStatus || 0})`);
   }
 }

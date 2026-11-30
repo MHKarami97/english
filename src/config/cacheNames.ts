@@ -6,7 +6,7 @@ export const CacheName = {
   /** Audio files played or preloaded without an explicit download. Bounded. */
   audioOpportunistic: 'lexi-audio-opportunistic-v1',
   /** books.json, data.json and media manifests. */
-  content: 'lexi-content-v1',
+  content: 'lexi-content-v2',
 } as const;
 
 /** Every cache this app owns starts with this prefix; anything else with it that is not listed is obsolete. */

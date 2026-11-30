@@ -121,4 +121,19 @@ describe('HttpContentPack', () => {
     expect(fetchMock).toHaveBeenNthCalledWith(1, `${CONTENT_CDN_DATA_BASE}/packs/idioms/data.json`, { signal: undefined });
     expect(fetchMock).toHaveBeenNthCalledWith(2, `${CONTENT_FALLBACK_DATA_BASE}/packs/idioms/data.json`, { signal: undefined });
   });
+
+  it('falls back to CDN even if a cached book ref has stale local source', async () => {
+    const staleLocalPack: BookRef = { id: 'idioms', title: 'Idioms', path: 'data/packs/idioms', source: 'local' };
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(new Response('not found', { status: 404 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ flashcard: [] }), { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    const pack = new HttpContentPack(staleLocalPack);
+    await pack.load();
+
+    expect(fetchMock).toHaveBeenNthCalledWith(1, '/data/packs/idioms/data.json', { signal: undefined });
+    expect(fetchMock).toHaveBeenNthCalledWith(2, `${CONTENT_CDN_DATA_BASE}/packs/idioms/data.json`, { signal: undefined });
+  });
 });

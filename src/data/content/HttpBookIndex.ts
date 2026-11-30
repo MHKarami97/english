@@ -19,7 +19,7 @@ export class HttpBookIndex implements BookIndexSource {
   constructor(private readonly baseUrl: string = import.meta.env.BASE_URL) {}
 
   async fetchBooks(): Promise<readonly BookRef[]> {
-    const response = await fetch(`${this.baseUrl}data/books.json`);
+    const response = await fetch(`${this.baseUrl}data/books.json`, { cache: 'no-cache' });
     if (!response.ok) throw new Error(`books.json responded with HTTP ${response.status}`);
     const data: unknown = await response.json();
     if (!Array.isArray(data)) throw new Error('books.json must contain an array');

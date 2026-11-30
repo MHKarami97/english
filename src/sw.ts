@@ -6,7 +6,7 @@ import { ExpirationPlugin } from 'workbox-expiration';
 import { cleanupOutdatedCaches, createHandlerBoundToURL, precacheAndRoute } from 'workbox-precaching';
 import { createPartialResponse, RangeRequestsPlugin } from 'workbox-range-requests';
 import { NavigationRoute, registerRoute } from 'workbox-routing';
-import { CacheFirst, NetworkOnly, StaleWhileRevalidate } from 'workbox-strategies';
+import { CacheFirst, NetworkFirst, NetworkOnly, StaleWhileRevalidate } from 'workbox-strategies';
 import { APP_CACHE_PREFIX, CURRENT_CACHES, CacheName, DOWNLOAD_REQUEST_HEADER } from './config/cacheNames';
 import { CONTENT_CDN_ORIGIN, CONTENT_FALLBACK_ORIGIN } from './config/contentSource';
 
@@ -19,7 +19,7 @@ const CDN_DATA_PREFIX = /^\/gh\/MHKarami97\/english-word@[^/]+\/data/;
 const FALLBACK_DATA_PREFIX = /^\/english-word\/data/;
 const AUDIO_PATH = new RegExp(`${CDN_DATA_PREFIX.source}\\/(?:old-books|2nd-edition)\\/[^/]+\\/audio\\/.+\\.(mp3|ogg|m4a|wav)$`, 'i');
 const IMAGE_PATH = new RegExp(`${CDN_DATA_PREFIX.source}\\/(?:old-books|2nd-edition)\\/[^/]+\\/images\\/.+\\.(jpe?g|png|webp|avif|gif|svg)$`, 'i');
-const LOCAL_CONTENT_PATH = /^\/data\/(books\.json|packs\/[^/]+\/(data|media-manifest)\.json|stories\/.+\.json|dictionary\/.+\.json)$/;
+const LOCAL_CONTENT_PATH = /\/data\/books\.json$/;
 const CONTENT_JSON_SUFFIX = '\\/(?:(?:old-books|2nd-edition)\\/[^/]+\\/(?:data|media-manifest)|packs\\/[^/]+\\/(?:data|media-manifest)|stories\\/.+|dictionary\\/.+)\\.json$';
 const CDN_CONTENT_PATH = new RegExp(`${CDN_DATA_PREFIX.source}${CONTENT_JSON_SUFFIX}`);
 const FALLBACK_CONTENT_PATH = new RegExp(`${FALLBACK_DATA_PREFIX.source}${CONTENT_JSON_SUFFIX}`);
@@ -90,15 +90,14 @@ registerRoute(
   imageHandler,
 );
 
-// 4. Content (JSON) Cache: instant cached response + background revalidation
+// 4. Content (JSON) Cache: books.json uses NetworkFirst so index updates apply immediately;
+//    larger book/story/dictionary payloads use StaleWhileRevalidate for instant opens.
 registerRoute(
   ({ url, sameOrigin }) => sameOrigin && LOCAL_CONTENT_PATH.test(url.pathname),
-  new StaleWhileRevalidate({
+  new NetworkFirst({
     cacheName: CacheName.content,
-    plugins: [
-      new CacheableResponsePlugin({ statuses: [200] }),
-      new ExpirationPlugin({ maxEntries: 150, maxAgeSeconds: THIRTY_DAYS }),
-    ],
+    networkTimeoutSeconds: 3,
+    plugins: [new CacheableResponsePlugin({ statuses: [200] })],
   }),
 );
 
