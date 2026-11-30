@@ -27,18 +27,18 @@ const desktopItems = [
 <template>
   <nav
     :aria-label="t('nav.main')"
-    class="fixed inset-x-0 bottom-0 z-20 md:sticky md:inset-auto md:top-0 md:flex md:h-dvh md:w-20 md:shrink-0 md:flex-col md:border-e md:border-line md:bg-surface lg:w-60"
+    class="fixed inset-x-0 bottom-0 z-30 max-w-full [transform:translateZ(0)] md:sticky md:inset-auto md:top-0 md:z-auto md:flex md:h-dvh md:w-20 md:shrink-0 md:flex-col md:border-e md:border-line md:bg-surface md:[transform:none] lg:w-60"
     :class="{ 'max-md:hidden': hideOnPhone }"
   >
     <p class="hidden px-6 pt-8 pb-4 font-display text-xl font-semibold lg:block">{{ APP_NAME }}</p>
 
     <!-- Mobile floating pill dock -->
-    <div class="mx-2.5 mb-[max(0.55rem,env(safe-area-inset-bottom))] rounded-2xl border border-line/80 bg-surface/92 px-1 py-1 shadow-lg backdrop-blur-md md:hidden">
+    <div class="mx-2.5 mb-[max(0.55rem,env(safe-area-inset-bottom))] overflow-hidden rounded-2xl border border-line/80 bg-surface/92 px-1 py-1 shadow-lg backdrop-blur-md md:hidden">
       <ul class="grid grid-cols-6 gap-0.5">
-        <li v-for="item in mobileItems" :key="item.to">
+        <li v-for="item in mobileItems" :key="item.to" class="min-w-0">
           <RouterLink :to="item.to" class="nav-link nav-link-mobile">
             <component :is="item.icon" class="size-[18px] shrink-0" aria-hidden="true" />
-            <span class="truncate">{{ t(item.key) }}</span>
+            <span class="max-w-full truncate">{{ t(item.key) }}</span>
           </RouterLink>
         </li>
       </ul>

@@ -30,9 +30,12 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="min-h-dvh md:flex">
+  <div class="min-h-svh md:flex">
     <NavBar v-if="books.phase === 'ready'" :hide-on-phone="immersive" />
-    <div class="min-w-0 flex-1">
+    <div
+      class="min-w-0 flex-1 overflow-x-clip"
+      :class="{ 'pt-[calc(3.25rem+env(safe-area-inset-top))] md:pt-0': showTopBar }"
+    >
       <TopBar v-if="showTopBar" />
       <p
         v-if="!online"
