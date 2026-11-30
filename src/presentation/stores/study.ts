@@ -67,8 +67,9 @@ export const useStudyStore = defineStore('study', () => {
   }
 
   function playCurrent(): void {
-    const url = current.value ? container.media.audio(current.value) : null;
-    if (url) void container.audio.play(url);
+    const word = current.value;
+    if (!word) return;
+    void container.audio.playOrSpeak(container.media.audio(word), word.word);
   }
 
   function flip(): void {

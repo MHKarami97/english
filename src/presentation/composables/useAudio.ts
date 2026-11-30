@@ -9,5 +9,8 @@ container.audio.subscribe((next) => {
 
 export function useAudio() {
   const play = (url: string | null): Promise<boolean> => (url ? container.audio.play(url) : Promise.resolve(false));
-  return { state, play, stop: () => container.audio.stop() };
+  const speak = (text: string): boolean => container.audio.speak(text);
+  const playWord = (url: string | null, text: string): Promise<boolean> => container.audio.playOrSpeak(url, text);
+  const canSpeak = (): boolean => container.audio.canSpeak();
+  return { state, play, speak, playWord, canSpeak, stop: () => container.audio.stop() };
 }

@@ -1,4 +1,4 @@
-import { CONTENT_CDN_BASE, CONTENT_FALLBACK_BASE, resolveContentUrl } from '@/config/contentSource';
+import { CONTENT_CDN_BASE, CONTENT_FALLBACK_BASE, resolveBookAssetUrl } from '@/config/contentSource';
 import type { ContentPack, LoadedContent } from '@/domain/contracts';
 import type { BookRef } from '@/domain/entities';
 import type { RawBookData } from '@/domain/raw';
@@ -20,6 +20,7 @@ export class HttpContentPack implements ContentPack {
     readonly book: BookRef,
     private readonly contentBase: string = CONTENT_CDN_BASE,
     private readonly fallbackBase: string | null = CONTENT_FALLBACK_BASE,
+    private readonly localBase: string = typeof import.meta !== 'undefined' ? (import.meta.env?.BASE_URL ?? '/') : '/',
   ) {}
 
   async load(signal?: AbortSignal): Promise<LoadedContent> {
@@ -29,20 +30,21 @@ export class HttpContentPack implements ContentPack {
   }
 
   private async fetchWithFallback(signal?: AbortSignal): Promise<Response> {
-    const primaryUrl = resolveContentUrl(this.book.path, 'data.json', this.contentBase);
+    const primaryUrl = resolveBookAssetUrl(this.book, 'data.json', this.contentBase, this.localBase);
+    const canFallback = this.book.source !== 'local' && Boolean(this.fallbackBase) && this.fallbackBase !== this.contentBase;
     try {
       const response = await fetch(primaryUrl, { signal });
       if (response.ok) return response;
-      if (!this.fallbackBase || this.fallbackBase === this.contentBase) {
+      if (!canFallback) {
         throw new Error(`Could not load ${this.book.id} (HTTP ${response.status})`);
       }
     } catch (error) {
-      if (signal?.aborted || !this.fallbackBase || this.fallbackBase === this.contentBase) {
+      if (signal?.aborted || !canFallback) {
         throw error;
       }
     }
 
-    const fallbackUrl = resolveContentUrl(this.book.path, 'data.json', this.fallbackBase);
+    const fallbackUrl = resolveBookAssetUrl(this.book, 'data.json', this.fallbackBase ?? this.contentBase, this.localBase);
     const fallbackResponse = await fetch(fallbackUrl, { signal });
     if (!fallbackResponse.ok) {
       throw new Error(`Could not load ${this.book.id} (HTTP ${fallbackResponse.status})`);

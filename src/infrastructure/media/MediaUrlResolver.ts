@@ -1,14 +1,14 @@
-import { CONTENT_CDN_BASE, resolveContentUrl } from '@/config/contentSource';
+import { CONTENT_CDN_BASE, resolveBookAssetUrl } from '@/config/contentSource';
 import type { BookRef, Unit, Word } from '@/domain/entities';
 import type { MediaLocator } from '@/domain/download/ports';
 
 export class MediaUrlResolver implements MediaLocator {
-  private readonly paths = new Map<string, string>();
+  private readonly books = new Map<string, Pick<BookRef, 'path' | 'source'>>();
 
   constructor(private readonly contentBase: string = CONTENT_CDN_BASE) {}
 
   register(books: readonly BookRef[]): void {
-    books.forEach((book) => this.paths.set(book.id, book.path));
+    books.forEach((book) => this.books.set(book.id, { path: book.path, source: book.source }));
   }
 
   audio(word: Word): string | null {
@@ -33,18 +33,18 @@ export class MediaUrlResolver implements MediaLocator {
 
   /** Absolute url of a manifest path such as "audio/apple.mp3"; the same url the player requests. */
   fileUrl(bookId: string, relativePath: string): string | null {
-    const path = this.paths.get(bookId);
-    if (!path || !relativePath) return null;
-    return resolveContentUrl(path, relativePath, this.contentBase);
+    const book = this.books.get(bookId);
+    if (!book || !relativePath) return null;
+    return resolveBookAssetUrl(book, relativePath, this.contentBase);
   }
 
   bookPrefix(bookId: string): string | null {
-    const path = this.paths.get(bookId);
-    return path ? resolveContentUrl(path, '', this.contentBase) : null;
+    const book = this.books.get(bookId);
+    return book ? resolveBookAssetUrl(book, '', this.contentBase) : null;
   }
 
   private resolve(bookId: string, folder: 'audio' | 'images', file: string): string | null {
-    const path = this.paths.get(bookId);
-    return path && file ? resolveContentUrl(path, `${folder}/${file}`, this.contentBase) : null;
+    const book = this.books.get(bookId);
+    return book && file ? resolveBookAssetUrl(book, `${folder}/${file}`, this.contentBase) : null;
   }
 }

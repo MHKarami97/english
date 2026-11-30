@@ -41,7 +41,7 @@ export class BookDataAdapter {
           posTags: splitPos(pos).map((tag) => tag.toLowerCase()),
           definition: (rawWord.desc ?? '').trim(),
           exampleSegments: parseExample(rawWord.exam ?? ''),
-          translationFa: '',
+          translationFa: (rawWord.fa ?? '').trim(),
           image: rawWord.image ?? '',
           sound: rawWord.sound ?? '',
         });

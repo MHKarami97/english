@@ -3,6 +3,7 @@ export interface RawWord {
   readonly pron?: string;
   readonly desc?: string;
   readonly exam?: string;
+  readonly fa?: string;
   readonly vi?: string;
   readonly image?: string;
   readonly sound?: string;

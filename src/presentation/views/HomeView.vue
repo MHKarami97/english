@@ -2,7 +2,7 @@
 import { computed, onMounted } from 'vue';
 import { RouterLink } from 'vue-router';
 import { I18nT, useI18n } from 'vue-i18n';
-import { ArrowRight } from '@lucide/vue';
+import { ArrowRight, BookA, BookOpen, GraduationCap, Layers, MessageSquareQuote, Sparkles } from '@lucide/vue';
 import { APP_NAME } from '@/config/app';
 import NumberBadge from '@/presentation/components/NumberBadge.vue';
 import StateMessage from '@/presentation/components/StateMessage.vue';
@@ -12,12 +12,26 @@ import { useBooksStore } from '@/presentation/stores/books';
 import { useCatalogStore } from '@/presentation/stores/catalog';
 import { useTodayStore } from '@/presentation/stores/today';
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const unitTitle = useUnitTitle();
 const books = useBooksStore();
 const catalog = useCatalogStore();
 const today = useTodayStore();
 const previewUnits = computed(() => catalog.snapshot?.units.slice(0, 8) ?? []);
+const activeTitle = computed(() => {
+  const b = books.activeBook;
+  if (!b) return '';
+  return locale.value === 'fa' && b.titleFa ? b.titleFa : b.title;
+});
+
+const modules = [
+  { key: 'idioms', to: { name: 'units', params: { bookId: 'idioms' } }, icon: Sparkles },
+  { key: 'stories', to: { name: 'stories' }, icon: BookOpen },
+  { key: 'oxford', to: { name: 'units', params: { bookId: 'oxford' } }, icon: GraduationCap },
+  { key: 'collocations', to: { name: 'units', params: { bookId: 'collocations' } }, icon: Layers },
+  { key: 'sentences', to: { name: 'units', params: { bookId: 'sentences' } }, icon: MessageSquareQuote },
+  { key: 'dictionary', to: { name: 'dictionary' }, icon: BookA },
+] as const;
 
 onMounted(async () => {
   const bookId = books.activeBookId;
@@ -30,7 +44,7 @@ onMounted(async () => {
     <header class="mb-6">
       <h1 class="font-display text-title font-semibold">{{ APP_NAME }}</h1>
       <p class="text-muted">
-        <bdi lang="en">{{ books.activeBook?.title }}</bdi>
+        <bdi :lang="locale === 'fa' && books.activeBook?.titleFa ? 'fa' : 'en'">{{ activeTitle }}</bdi>
       </p>
     </header>
 
@@ -102,5 +116,25 @@ onMounted(async () => {
         </div>
       </section>
     </div>
+
+    <section aria-labelledby="modules-title" class="mt-10">
+      <h2 id="modules-title" class="mb-4 font-display text-xl font-semibold">{{ t('modules.title') }}</h2>
+      <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <RouterLink
+          v-for="mod in modules"
+          :key="mod.key"
+          :to="mod.to"
+          class="card flex items-start gap-3 p-4 transition-colors hover:border-muted"
+        >
+          <span class="grid size-10 shrink-0 place-items-center rounded-lg bg-[color-mix(in_srgb,var(--accent)_12%,transparent)] text-accent">
+            <component :is="mod.icon" class="size-5" aria-hidden="true" />
+          </span>
+          <span class="min-w-0">
+            <span class="block font-medium">{{ t(`modules.${mod.key}`) }}</span>
+            <span class="mt-0.5 block text-xs text-muted">{{ t(`modules.${mod.key}Desc`) }}</span>
+          </span>
+        </RouterLink>
+      </div>
+    </section>
   </div>
 </template>

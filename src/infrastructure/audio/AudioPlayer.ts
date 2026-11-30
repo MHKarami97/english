@@ -30,6 +30,10 @@ export class AudioPlayer {
     return () => this.listeners.delete(listener);
   }
 
+  canSpeak(): boolean {
+    return typeof window !== 'undefined' && 'speechSynthesis' in window;
+  }
+
   async play(url: string): Promise<boolean> {
     this.stop();
     this.preload(url);
@@ -45,8 +49,38 @@ export class AudioPlayer {
     }
   }
 
+  speak(text: string, lang = 'en-US'): boolean {
+    const clean = text.trim();
+    if (!clean || !this.canSpeak()) return false;
+    this.stop();
+    const key = `tts:${clean}`;
+    this.setState('playing', key);
+    try {
+      const utterance = new SpeechSynthesisUtterance(clean);
+      utterance.lang = lang;
+      utterance.rate = 0.95;
+      utterance.onend = () => {
+        if (this.state.url === key) this.setState('idle', null);
+      };
+      utterance.onerror = () => {
+        if (this.state.url === key) this.setState('error', key);
+      };
+      window.speechSynthesis.speak(utterance);
+      return true;
+    } catch {
+      if (this.state.url === key) this.setState('error', key);
+      return false;
+    }
+  }
+
+  async playOrSpeak(url: string | null, text: string): Promise<boolean> {
+    if (url) return this.play(url);
+    return this.speak(text);
+  }
+
   stop(): void {
     this.element.pause();
+    if (this.canSpeak()) window.speechSynthesis.cancel();
     if (this.state.status !== 'idle') this.setState('idle', null);
   }
 

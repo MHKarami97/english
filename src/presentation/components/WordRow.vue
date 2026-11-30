@@ -13,10 +13,12 @@ const emit = defineEmits<{ open: [word: Word]; play: [word: Word]; favorite: [wo
 const { t } = useI18n();
 const audio = useAudio();
 const audioUrl = computed(() => container.media.audio(props.word));
+const activeAudioKey = computed(() => audioUrl.value ?? `tts:${props.word.word.trim()}`);
+const hasAudio = computed(() => audioUrl.value !== null || container.audio.canSpeak());
 const knowledge = computed(() => props.state?.knowledge ?? 'new');
 const isFavorite = computed(() => props.state?.isFavorite === true);
-const playing = computed(() => audioUrl.value !== null && audio.state.value.url === audioUrl.value && audio.state.value.status === 'playing');
-const audioFailed = computed(() => audioUrl.value !== null && audio.state.value.url === audioUrl.value && audio.state.value.status === 'error');
+const playing = computed(() => audio.state.value.url === activeAudioKey.value && audio.state.value.status === 'playing');
+const audioFailed = computed(() => audio.state.value.url === activeAudioKey.value && audio.state.value.status === 'error');
 const knowledgeIcon = computed(() => ({ known: CircleCheck, unknown: CircleHelp, new: Circle })[knowledge.value]);
 const knowledgeLabel = computed(() => t(`word.${knowledge.value}`));
 const playLabel = computed(() => t('word.play', { word: props.word.word }));
@@ -28,16 +30,17 @@ const favoriteLabel = computed(() =>
 <template>
   <div class="flex h-[72px] items-center gap-2 ps-3 pe-1">
     <button type="button" class="flex min-w-0 flex-1 items-center gap-3 text-start" @click="emit('open', word)">
-      <MediaImage class="size-12 shrink-0 rounded-md" :src="container.media.wordImage(word)" :width="48" :height="48" />
+      <MediaImage v-if="word.image" class="size-12 shrink-0 rounded-md" :src="container.media.wordImage(word)" :width="48" :height="48" />
       <span class="min-w-0">
         <span class="block truncate font-display text-lg font-semibold"><bdi lang="en" dir="ltr">{{ word.word }}</bdi></span>
         <span class="block truncate text-sm text-muted">
           <template v-if="audioFailed">{{ t('word.audioOffline') }}</template>
+          <template v-else-if="word.translationFa"><bdi lang="fa" dir="rtl">{{ word.translationFa }}</bdi></template>
           <template v-else><bdi lang="en" dir="ltr">{{ word.pos }}</bdi></template>
         </span>
       </span>
     </button>
-    <button type="button" class="icon-btn" :class="{ 'text-accent': playing }" :aria-label="playLabel" :disabled="!audioUrl" @click="emit('play', word)">
+    <button type="button" class="icon-btn" :class="{ 'text-accent': playing }" :aria-label="playLabel" :disabled="!hasAudio" @click="emit('play', word)">
       <Volume2 class="size-5" aria-hidden="true" />
     </button>
     <button type="button" class="icon-btn" :aria-pressed="isFavorite" :aria-label="favoriteLabel" @click="emit('favorite', word)">

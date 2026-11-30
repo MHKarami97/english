@@ -23,7 +23,9 @@
     "today": "Today",
     "practice": "Practice",
     "settings": "Settings",
-    "search": "Search words"
+    "search": "Search words",
+    "stories": "Stories",
+    "dictionary": "Dictionary"
   },
   "offline": {
     "banner": "You are offline. Saved words still work; audio and pictures you have not opened before may be missing."
@@ -48,11 +50,29 @@
     "title": "Library",
     "sections": "Library sections",
     "tabBooks": "Books",
+    "tabPacks": "Packs & Idioms",
     "tabFavorites": "Favorites",
     "emptyTitle": "No books yet",
     "emptyBody": "Add a book to public/data/books.json and it will show up here.",
     "summary": "{units}, {words}",
-    "known": "{n} known"
+    "known": "{n} known",
+    "storiesBannerTitle": "English Stories",
+    "storiesBannerBody": "Graded short stories with word lookup, audio, and comprehension questions."
+  },
+  "modules": {
+    "title": "Learning sections",
+    "idioms": "Idioms & Phrases",
+    "idiomsDesc": "Travel, movies, slang, proverbs & common idioms",
+    "stories": "English Stories",
+    "storiesDesc": "Graded stories with Persian lookup & Q&A",
+    "oxford": "Oxford 3000",
+    "oxfordDesc": "3,000 core words with IPA & examples",
+    "collocations": "Collocations",
+    "collocationsDesc": "Natural word pairings & usage",
+    "sentences": "Everyday Sentences",
+    "sentencesDesc": "Common dialogues & quotes with Persian",
+    "dictionary": "Dictionary",
+    "dictionaryDesc": "Offline EN–FA dictionary, IPA & audio"
   },
   "unit": {
     "title": "Unit {n}",
@@ -66,6 +86,8 @@
     "readError": "Could not read this unit",
     "wordsIn": "Words in {title}",
     "study": "Study this unit",
+    "startReview": "Review pack",
+    "startPractice": "Quiz & Practice",
     "fallbackTitle": "Unit"
   },
   "card": {
@@ -524,6 +546,52 @@
     "saving": "Saving your word lists on this device. This happens only once.",
     "opening": "Opening your library.",
     "progressLabel": "Import progress"
+  },
+  "stories": {
+    "title": "English Stories",
+    "subtitle": "Read classic stories, tap any word for Persian meaning & IPA, and check your comprehension.",
+    "searchPlaceholder": "Search stories by title or origin",
+    "errorTitle": "Could not load stories",
+    "emptyTitle": "No matching stories",
+    "emptyBody": "Try clearing your search or changing the level filter.",
+    "backToList": "All stories",
+    "largeText": "Larger text",
+    "normalText": "Normal text",
+    "markRead": "Mark as read",
+    "completed": "Completed",
+    "minutes": "{n} min read",
+    "wordsCount": "{n} words",
+    "questionsCount": "{n} questions",
+    "tapWordHint": "Tip: Tap any word in the story to see its Persian meaning and pronunciation.",
+    "sectionLabel": "Part {n}",
+    "listenSection": "Listen",
+    "stopAudio": "Stop",
+    "glossaryTitle": "Key vocabulary ({n})",
+    "comprehensionTitle": "Reading comprehension",
+    "showAnswer": "Show answer",
+    "hideAnswer": "Hide answer",
+    "wordNotFound": "No entry found offline for this word.",
+    "levels": {
+      "all": "All",
+      "beginner": "Beginner",
+      "intermediate": "Intermediate",
+      "advanced": "Advanced"
+    }
+  },
+  "dictionary": {
+    "title": "Dictionary",
+    "subtitle": "Search 18,000+ English & Persian entries offline with IPA, collocations, and pronunciation.",
+    "placeholder": "Type an English or Persian word...",
+    "errorTitle": "Could not load dictionary",
+    "emptyTitle": "Look up any word",
+    "emptyBody": "Search in English or Persian to view meanings, IPA, examples, and collocations.",
+    "persianMeaning": "Persian meaning",
+    "definition": "English definition",
+    "example": "Example",
+    "collocations": "Collocations",
+    "synonyms": "Synonyms",
+    "searchOnline": "Look up online",
+    "moreOnline": "More definitions online"
   },
   "media": {
     "unavailable": "Picture unavailable"

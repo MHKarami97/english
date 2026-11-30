@@ -30,7 +30,7 @@ export function useWordList() {
   };
 
   const play = (word: Word): void => {
-    void audio.play(container.media.audio(word));
+    void audio.playWord(container.media.audio(word), word.word);
   };
 
   return { states, loadStates, toggleFavorite, toggleKnown, play };

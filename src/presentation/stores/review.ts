@@ -32,8 +32,8 @@ export const useReviewStore = defineStore('review', () => {
 
   function playCurrent(): void {
     const word = view.value?.current?.word;
-    const url = word ? container.media.audio(word) : null;
-    if (url) void container.audio.play(url);
+    if (!word) return;
+    void container.audio.playOrSpeak(container.media.audio(word), word.word);
   }
 
   function reveal(): void {

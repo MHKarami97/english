@@ -24,7 +24,7 @@ const direction = computed(() => directionOf(resolveInitialLocale(locale.value))
 
 const stage = ref<HTMLElement | null>(null);
 const drag = ref<HTMLElement | null>(null);
-const hasAudio = computed(() => container.media.audio(props.word) !== null);
+const hasAudio = computed(() => container.media.audio(props.word) !== null || container.audio.canSpeak());
 const instant = ref(false);
 const animator = new CardSlideAnimator();
 
@@ -138,8 +138,9 @@ defineExpose({ focus: () => stage.value?.focus() });
     <div ref="drag" class="drag w-full will-change-transform">
       <div class="flip w-full" :class="{ 'flip-instant': instant }" :data-flipped="flipped">
         <div class="face face-front w-full items-center justify-center overflow-x-hidden text-center" :inert="flipped">
-          <MediaImage class="w-full max-w-full rounded-lg" :src="container.media.wordImage(word)" :width="4" :height="3" eager />
+          <MediaImage v-if="word.image" class="w-full max-w-full rounded-lg" :src="container.media.wordImage(word)" :width="4" :height="3" eager />
           <p class="headword max-w-full overflow-wrap-anywhere" lang="en" dir="ltr">{{ word.word }}</p>
+          <p v-if="!word.image && word.pos" class="text-sm text-muted italic" lang="en" dir="ltr">{{ word.pos }}</p>
           <button type="button" class="btn max-w-full" :disabled="!hasAudio" @click.stop="emit('play')">
             <Volume2 class="size-5 shrink-0" aria-hidden="true" />
             <i18n-t keypath="word.play" tag="span" scope="global" class="min-w-0">
@@ -154,8 +155,9 @@ defineExpose({ focus: () => stage.value?.focus() });
             <p v-if="word.pos" class="text-muted italic">{{ word.pos }}</p>
           </div>
           <p v-if="word.ipa" class="ipa min-w-0 overflow-wrap-anywhere text-start" lang="en" dir="ltr">{{ word.ipa }}</p>
-          <p class="text-lead min-w-0 overflow-wrap-anywhere text-start" lang="en" dir="ltr">{{ word.definition }}</p>
-          <div lang="en" dir="ltr" class="min-w-0 text-start">
+          <p v-if="word.translationFa" class="w-full rounded-lg border border-line bg-[color-mix(in_srgb,var(--accent)_7%,transparent)] px-3 py-2 text-start text-base font-medium" lang="fa" dir="rtl">{{ word.translationFa }}</p>
+          <p v-if="word.definition" class="text-lead min-w-0 overflow-wrap-anywhere text-start" lang="en" dir="ltr">{{ word.definition }}</p>
+          <div v-if="word.exampleSegments.length" lang="en" dir="ltr" class="min-w-0 text-start">
             <ExampleSentence class="border-s-2 border-line ps-4 text-lead" :segments="word.exampleSegments" />
           </div>
           <button type="button" class="btn mt-auto max-w-full self-start" :disabled="!hasAudio" @click.stop="emit('play')">

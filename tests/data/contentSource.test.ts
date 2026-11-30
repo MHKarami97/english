@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { CONTENT_CDN_BASE, CONTENT_FALLBACK_BASE, resolveContentUrl } from '@/config/contentSource';
+import { CONTENT_CDN_BASE, CONTENT_FALLBACK_BASE, resolveBookAssetUrl, resolveContentUrl } from '@/config/contentSource';
 import { HttpContentPack } from '@/data/content/HttpContentPack';
 import type { BookRef } from '@/domain/entities';
 import { MediaUrlResolver } from '@/infrastructure/media/MediaUrlResolver';
@@ -18,6 +18,15 @@ describe('resolveContentUrl', () => {
   it('preserves absolute http(s) book paths', () => {
     expect(resolveContentUrl('https://example.com/books/b1', 'data.json')).toBe(
       'https://example.com/books/b1/data.json',
+    );
+  });
+
+  it('resolves local packs against local base and cdn packs against CDN', () => {
+    expect(resolveBookAssetUrl({ path: 'data/packs/idioms', source: 'local' }, 'data.json')).toBe(
+      '/data/packs/idioms/data.json',
+    );
+    expect(resolveBookAssetUrl({ path: 'data/book1', source: 'cdn' }, 'data.json')).toBe(
+      `${CONTENT_CDN_BASE}/book1/data.json`,
     );
   });
 });

@@ -1,3 +1,5 @@
+import type { BookRef } from '@/domain/entities';
+
 export const CONTENT_CDN_ORIGIN = 'https://cdn.jsdelivr.net';
 export const CONTENT_CDN_PATH_PREFIX = '/gh/MHKarami97/english-word@master/data/old-books';
 export const CONTENT_CDN_BASE = `${CONTENT_CDN_ORIGIN}${CONTENT_CDN_PATH_PREFIX}`;
@@ -33,4 +35,24 @@ export function resolveContentUrl(
   const normalizedBook = cleanBook.replace(/^data\//, '');
   const normalizedBase = baseUrl.replace(/\/+$/g, '');
   return `${normalizedBase}/${normalizedBook}${suffix}`;
+}
+
+/**
+ * Resolves a content file for a BookRef: `local` packs load from the app's own `public/data/`
+ * directory (so new packs can live in `public/` first and move to CDN later via a single flag).
+ */
+export function resolveBookAssetUrl(
+  book: Pick<BookRef, 'path' | 'source'>,
+  relativePath = '',
+  cdnBase: string = CONTENT_CDN_BASE,
+  localBase = '/',
+): string {
+  if (book.source === 'local') {
+    const cleanBook = book.path.replace(/^\/+|\/+$/g, '');
+    const cleanRelative = encodePathSegments(relativePath);
+    const suffix = cleanRelative ? `/${cleanRelative}` : '/';
+    const prefix = localBase.endsWith('/') ? localBase : `${localBase}/`;
+    return `${prefix}${cleanBook}${suffix}`;
+  }
+  return resolveContentUrl(book.path, relativePath, cdnBase);
 }

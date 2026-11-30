@@ -17,7 +17,7 @@ const ASSET_DOMAIN = new URL(CONTENT_CDN_ORIGIN).hostname;
 const CDN_BOOK_PREFIX = /^\/gh\/MHKarami97\/english-word@[^/]+\/data\/old-books\/[^/]+/;
 const AUDIO_PATH = new RegExp(`${CDN_BOOK_PREFIX.source}\\/audio\\/.+\\.(mp3|ogg|m4a|wav)$`, 'i');
 const IMAGE_PATH = new RegExp(`${CDN_BOOK_PREFIX.source}\\/images\\/.+\\.(jpe?g|png|webp|avif|gif|svg)$`, 'i');
-const LOCAL_CONTENT_PATH = /\/data\/books\.json$/;
+const LOCAL_CONTENT_PATH = /^\/data\/(books\.json|packs\/[^/]+\/(data|media-manifest)\.json|stories\/.+\.json|dictionary\/.+\.json)$/;
 const EXTERNAL_CONTENT_PATH = new RegExp(`${CDN_BOOK_PREFIX.source}\\/(data|media-manifest)\\.json$`);
 
 const THIRTY_DAYS = 60 * 60 * 24 * 30;
@@ -91,7 +91,10 @@ registerRoute(
   ({ url, sameOrigin }) => sameOrigin && LOCAL_CONTENT_PATH.test(url.pathname),
   new StaleWhileRevalidate({
     cacheName: CacheName.content,
-    plugins: [new CacheableResponsePlugin({ statuses: [200] })],
+    plugins: [
+      new CacheableResponsePlugin({ statuses: [200] }),
+      new ExpirationPlugin({ maxEntries: 150, maxAgeSeconds: THIRTY_DAYS }),
+    ],
   }),
 );
 

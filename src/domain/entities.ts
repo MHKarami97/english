@@ -1,8 +1,15 @@
 export type Knowledge = 'unknown' | 'known' | 'new';
+export type PackCategory = 'books' | 'idioms' | 'vocabulary' | 'collocations' | 'sentences';
+export type ContentSourceKind = 'cdn' | 'local';
 
 export interface BookRef {
   readonly id: string;
   readonly title: string;
+  readonly titleFa?: string;
+  readonly description?: string;
+  readonly descriptionFa?: string;
+  readonly category?: PackCategory;
+  readonly source?: ContentSourceKind;
   readonly path: string;
 }
 

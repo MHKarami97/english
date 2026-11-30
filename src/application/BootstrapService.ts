@@ -13,6 +13,8 @@ export interface EnsureBookOptions {
 }
 
 export class BootstrapService {
+  private readonly inFlight = new Map<string, Promise<void>>();
+
   constructor(
     private readonly books: BookRepository,
     private readonly importer: BookImporterPort,
@@ -34,6 +36,17 @@ export class BootstrapService {
   }
 
   async ensureBook(book: BookRef, options: EnsureBookOptions = {}): Promise<void> {
+    const existing = this.inFlight.get(book.id);
+    if (existing) return existing;
+
+    const task = this.runEnsureBook(book, options).finally(() => {
+      this.inFlight.delete(book.id);
+    });
+    this.inFlight.set(book.id, task);
+    return task;
+  }
+
+  private async runEnsureBook(book: BookRef, options: EnsureBookOptions): Promise<void> {
     const pack = this.createPack(book);
     if (await this.importer.isImported(book.id)) {
       // Content is usable immediately; revalidate quietly and only notify if it actually changed.

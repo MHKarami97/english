@@ -22,7 +22,8 @@ const tone = computed(() => (props.grade.outcome === 'wrong' ? 'border-unknown' 
       {{ headline }}
     </p>
     <p v-if="grade.outcome !== 'correct'" class="mt-2">{{ t('quiz.feedback.answerIs') }} <bdi lang="en" dir="ltr"><strong class="font-semibold">{{ grade.expected }}</strong></bdi>.</p>
-    <ExampleSentence class="mt-3 text-muted" :segments="target.exampleSegments" />
+    <p v-if="target.translationFa" class="mt-2 text-sm font-medium" lang="fa" dir="rtl">{{ target.translationFa }}</p>
+    <ExampleSentence v-if="target.exampleSegments.length" class="mt-3 text-muted" :segments="target.exampleSegments" />
     <div class="mt-4 flex flex-wrap items-center gap-3">
       <button type="button" class="btn" @click="emit('play')"><Volume2 class="size-5" aria-hidden="true" /> {{ t('quiz.feedback.play') }}</button>
       <button type="button" class="btn btn-primary" @click="emit('next')">{{ t('quiz.feedback.next') }}</button>

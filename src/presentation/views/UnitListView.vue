@@ -9,23 +9,37 @@ import { useUnitTitle } from '@/presentation/composables/useUnitTitle';
 import { useBooksStore } from '@/presentation/stores/books';
 import { useCatalogStore } from '@/presentation/stores/catalog';
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const unitTitle = useUnitTitle();
 const route = useRoute();
 const books = useBooksStore();
 const catalog = useCatalogStore();
 const bookId = computed(() => String(route.params.bookId));
-const title = computed(() => books.books.find((book) => book.id === bookId.value)?.title ?? t('unit.listTitle'));
+const book = computed(() => books.books.find((item) => item.id === bookId.value) ?? null);
+const title = computed(() => {
+  if (!book.value) return t('unit.listTitle');
+  return locale.value === 'fa' && book.value.titleFa ? book.value.titleFa : book.value.title;
+});
+const description = computed(() => {
+  if (!book.value) return '';
+  return locale.value === 'fa' && book.value.descriptionFa ? book.value.descriptionFa : (book.value.description ?? '');
+});
 
 onMounted(async () => {
   await books.setActive(bookId.value);
+  await books.ensureBook(bookId.value);
   await catalog.load(bookId.value);
 });
 </script>
 
 <template>
   <div class="mx-auto w-full max-w-3xl px-4 py-6 md:px-8 md:py-10">
-    <h1 class="mb-6 font-display text-title font-semibold"><bdi lang="en">{{ title }}</bdi></h1>
+    <h1 class="mb-2 font-display text-title font-semibold"><bdi :lang="locale === 'fa' && book?.titleFa ? 'fa' : 'en'">{{ title }}</bdi></h1>
+    <p v-if="description" class="mb-4 text-sm text-muted">{{ description }}</p>
+    <div v-if="catalog.snapshot?.units.length" class="mb-6 flex flex-wrap gap-3">
+      <RouterLink class="btn btn-primary" :to="{ name: 'review' }">{{ t('unit.startReview') }}</RouterLink>
+      <RouterLink class="btn" :to="{ name: 'practice' }">{{ t('unit.startPractice') }}</RouterLink>
+    </div>
     <SkeletonRows v-if="catalog.status === 'loading' || catalog.status === 'idle'" :count="8" :row-height="80" />
     <StateMessage v-else-if="catalog.status === 'error'" kind="error" :title="t('unit.listErrorTitle')" :body="t('common.reloadHint')" />
     <StateMessage v-else-if="!catalog.snapshot?.units.length" kind="empty" :title="t('unit.emptyTitle')" :body="t('unit.emptyBody')" />

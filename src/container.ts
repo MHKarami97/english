@@ -23,6 +23,8 @@ import { ProgressBackupService } from '@/data/backup/ProgressBackupService';
 import { HttpBookIndex } from '@/data/content/HttpBookIndex';
 import { HttpContentPack } from '@/data/content/HttpContentPack';
 import { LexiDatabase } from '@/data/db/LexiDatabase';
+import { DictionaryService } from '@/data/dictionary/DictionaryService';
+import { HttpStoryRepository } from '@/data/stories/HttpStoryRepository';
 import { CacheStorageAdapter } from '@/data/download/CacheStorageAdapter';
 import { DexieDownloadRecordRepository } from '@/data/download/DexieDownloadRecordRepository';
 import { HttpMediaManifestRepository } from '@/data/download/HttpMediaManifestRepository';
@@ -115,6 +117,8 @@ export const container = {
   settings: settingsRepository,
   media,
   audio: new AudioPlayer(),
+  stories: new HttpStoryRepository(),
+  dictionary: new DictionaryService(),
   storage,
   downloads,
   install: new InstallPromptSource(),

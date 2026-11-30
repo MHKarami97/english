@@ -65,8 +65,8 @@ export const useQuizStore = defineStore('quiz', () => {
 
   function playTarget(): void {
     const target = view.value?.current?.target;
-    const url = target ? container.media.audio(target) : null;
-    if (url) void container.audio.play(url);
+    if (!target) return;
+    void container.audio.playOrSpeak(container.media.audio(target), target.word);
   }
 
   async function tick(): Promise<void> {

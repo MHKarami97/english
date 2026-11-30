@@ -13,4 +13,5 @@ export const SettingKey = {
   lastExportAt: 'lastExportAt',
   backupReminderDismissedAt: 'backupReminderDismissedAt',
   orphanStash: 'orphanStash',
+  readStories: 'readStories',
 } as const;

@@ -1,8 +1,48 @@
 [
-  { "id": "book1", "title": "Book 1", "path": "data/book1" },
-  { "id": "book2", "title": "Book 2", "path": "data/book2" },
-  { "id": "book3", "title": "Book 3", "path": "data/book3" },
-  { "id": "book4", "title": "Book 4", "path": "data/book4" },
-  { "id": "book5", "title": "Book 5", "path": "data/book5" },
-  { "id": "book6", "title": "Book 6", "path": "data/book6" }
+  { "id": "book1", "title": "Book 1", "titleFa": "کتاب ۱ (۴۰۰۰ واژه ضروری)", "category": "books", "source": "cdn", "path": "data/book1" },
+  { "id": "book2", "title": "Book 2", "titleFa": "کتاب ۲ (۴۰۰۰ واژه ضروری)", "category": "books", "source": "cdn", "path": "data/book2" },
+  { "id": "book3", "title": "Book 3", "titleFa": "کتاب ۳ (۴۰۰۰ واژه ضروری)", "category": "books", "source": "cdn", "path": "data/book3" },
+  { "id": "book4", "title": "Book 4", "titleFa": "کتاب ۴ (۴۰۰۰ واژه ضروری)", "category": "books", "source": "cdn", "path": "data/book4" },
+  { "id": "book5", "title": "Book 5", "titleFa": "کتاب ۵ (۴۰۰۰ واژه ضروری)", "category": "books", "source": "cdn", "path": "data/book5" },
+  { "id": "book6", "title": "Book 6", "titleFa": "کتاب ۶ (۴۰۰۰ واژه ضروری)", "category": "books", "source": "cdn", "path": "data/book6" },
+  {
+    "id": "idioms",
+    "title": "Idioms & Phrases",
+    "titleFa": "اصطلاحات پرکاربرد",
+    "description": "Travel, movies, chat slang, proverbs, and everyday idioms.",
+    "descriptionFa": "اصطلاحات سفر، فیلم و سینما، مکالمات روزمره، ضرب‌المثل‌ها و اسلنگ.",
+    "category": "idioms",
+    "source": "local",
+    "path": "data/packs/idioms"
+  },
+  {
+    "id": "oxford",
+    "title": "Oxford 3000",
+    "titleFa": "واژگان آکسفورد ۳۰۰۰",
+    "description": "Core 3,000 English words with IPA, examples, synonyms, and Persian meanings.",
+    "descriptionFa": "۳۰۰۰ واژه کلیدی انگلیسی با تلفظ فونتیک، مثال، مترادف و معنی فارسی.",
+    "category": "vocabulary",
+    "source": "local",
+    "path": "data/packs/oxford"
+  },
+  {
+    "id": "collocations",
+    "title": "Collocations",
+    "titleFa": "همایندهای پرکاربرد",
+    "description": "Natural word pairings from the Oxford 3000 dataset.",
+    "descriptionFa": "ترکیب‌های طبیعی و پرکاربرد واژه‌ها برای صحبت‌کردن روان‌تر.",
+    "category": "collocations",
+    "source": "local",
+    "path": "data/packs/collocations"
+  },
+  {
+    "id": "sentences",
+    "title": "Everyday Sentences",
+    "titleFa": "جملات روزمره و نقل‌قول‌ها",
+    "description": "Practical daily English sentences with Persian translations and famous quotes.",
+    "descriptionFa": "جملات کاربردی مکالمه روزمره با ترجمه فارسی و جملات الهام‌بخش.",
+    "category": "sentences",
+    "source": "local",
+    "path": "data/packs/sentences"
+  }
 ]

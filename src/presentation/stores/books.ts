@@ -57,5 +57,11 @@ export const useBooksStore = defineStore('books', () => {
     await container.settings.set(SettingKey.activeBookId, bookId);
   }
 
-  return { books, activeBookId, activeBook, phase, progress, errorKind, dataVersion, bootstrap, setActive };
+  async function ensureBook(bookId: string): Promise<void> {
+    const ref = books.value.find((book) => book.id === bookId);
+    if (!ref) return;
+    await container.bootstrap.ensureBook(ref, { onRefreshed });
+  }
+
+  return { books, activeBookId, activeBook, phase, progress, errorKind, dataVersion, bootstrap, setActive, ensureBook };
 });
