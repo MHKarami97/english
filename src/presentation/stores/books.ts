@@ -52,7 +52,7 @@ export const useBooksStore = defineStore('books', () => {
   }
 
   async function setActive(bookId: string): Promise<void> {
-    if (activeBookId.value === bookId) return;
+    if (activeBookId.value === bookId || !books.value.some((book) => book.id === bookId)) return;
     activeBookId.value = bookId;
     await container.settings.set(SettingKey.activeBookId, bookId);
   }

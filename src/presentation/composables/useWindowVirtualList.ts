@@ -1,8 +1,12 @@
 import { computed, onBeforeUnmount, onMounted, ref, type Ref } from 'vue';
 
 /** Fixed-height windowing against the page scroll: only integer row changes trigger re-renders. */
-export function useWindowVirtualList(count: Ref<number>, rowHeight: number, overscan = 6) {
-  const listEl = ref<HTMLElement | null>(null);
+export function useWindowVirtualList(
+  count: Ref<number>,
+  rowHeight: number,
+  listEl: Ref<HTMLElement | null> = ref<HTMLElement | null>(null),
+  overscan = 6,
+) {
   const firstRow = ref(0);
   const viewportRows = ref(0);
   let frame = 0;

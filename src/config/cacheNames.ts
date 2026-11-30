@@ -3,6 +3,8 @@ export const CacheName = {
   media: 'lexi-media-v1',
   /** Images that were viewed but not downloaded. Bounded. */
   imagesOpportunistic: 'lexi-img-opportunistic-v1',
+  /** Audio files played or preloaded without an explicit download. Bounded. */
+  audioOpportunistic: 'lexi-audio-opportunistic-v1',
   /** books.json, data.json and media manifests. */
   content: 'lexi-content-v1',
 } as const;

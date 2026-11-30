@@ -6,10 +6,12 @@ import { container } from '@/container';
 import type { Word } from '@/domain/entities';
 import type { SearchIndex } from '@/infrastructure/search/SearchIndex';
 import StateMessage from '@/presentation/components/StateMessage.vue';
+import { useUnitTitle } from '@/presentation/composables/useUnitTitle';
 import { useBooksStore } from '@/presentation/stores/books';
 import { useCatalogStore } from '@/presentation/stores/catalog';
 
 const { t } = useI18n();
+const unitTitle = useUnitTitle();
 const books = useBooksStore();
 const catalog = useCatalogStore();
 const query = ref('');
@@ -57,7 +59,7 @@ onBeforeUnmount(() => clearTimeout(timer));
         <label class="text-sm text-muted">{{ t('search.unit') }}
           <select v-model="unitId" class="mt-1 min-h-11 w-full rounded-lg border border-line bg-surface px-3 text-ink" @change="run">
             <option value="">{{ t('home.allUnits') }}</option>
-            <option v-for="summary in units" :key="summary.unit.id" :value="summary.unit.id">{{ summary.unit.title }}</option>
+            <option v-for="summary in units" :key="summary.unit.id" :value="summary.unit.id">{{ unitTitle(summary.unit.title) }}</option>
           </select>
         </label>
         <label class="text-sm text-muted">{{ t('search.pos') }}

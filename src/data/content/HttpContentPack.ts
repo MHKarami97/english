@@ -1,3 +1,4 @@
+import { CONTENT_CDN_BASE, CONTENT_FALLBACK_BASE, resolveContentUrl } from '@/config/contentSource';
 import type { ContentPack, LoadedContent } from '@/domain/contracts';
 import type { BookRef } from '@/domain/entities';
 import type { RawBookData } from '@/domain/raw';
@@ -17,13 +18,35 @@ async function hashText(text: string): Promise<string> {
 export class HttpContentPack implements ContentPack {
   constructor(
     readonly book: BookRef,
-    private readonly baseUrl: string = import.meta.env.BASE_URL,
+    private readonly contentBase: string = CONTENT_CDN_BASE,
+    private readonly fallbackBase: string | null = CONTENT_FALLBACK_BASE,
   ) {}
 
   async load(signal?: AbortSignal): Promise<LoadedContent> {
-    const response = await fetch(`${this.baseUrl}${this.book.path}/data.json`, { signal });
-    if (!response.ok) throw new Error(`Could not load ${this.book.id} (HTTP ${response.status})`);
+    const response = await this.fetchWithFallback(signal);
     const text = await response.text();
     return { raw: JSON.parse(text) as RawBookData, hash: await hashText(text) };
+  }
+
+  private async fetchWithFallback(signal?: AbortSignal): Promise<Response> {
+    const primaryUrl = resolveContentUrl(this.book.path, 'data.json', this.contentBase);
+    try {
+      const response = await fetch(primaryUrl, { signal });
+      if (response.ok) return response;
+      if (!this.fallbackBase || this.fallbackBase === this.contentBase) {
+        throw new Error(`Could not load ${this.book.id} (HTTP ${response.status})`);
+      }
+    } catch (error) {
+      if (signal?.aborted || !this.fallbackBase || this.fallbackBase === this.contentBase) {
+        throw error;
+      }
+    }
+
+    const fallbackUrl = resolveContentUrl(this.book.path, 'data.json', this.fallbackBase);
+    const fallbackResponse = await fetch(fallbackUrl, { signal });
+    if (!fallbackResponse.ok) {
+      throw new Error(`Could not load ${this.book.id} (HTTP ${fallbackResponse.status})`);
+    }
+    return fallbackResponse;
   }
 }

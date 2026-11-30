@@ -39,19 +39,6 @@ export default defineConfig({
   define: { __APP_VERSION__: JSON.stringify(pkg.version) },
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   build: { target: 'es2022' },
-  server: {
-    proxy: {
-      '/data': {
-        target: 'https://mhkarami97.github.io',
-        changeOrigin: true,
-        secure: false,
-        rewrite: (path) => {
-          if (path === '/data/books.json') return path;
-          return path.replace(/^\/data\//, '/english-word/data/old-books/');
-        },
-      },
-    },
-  },
   plugins: [
     vue(),
     tailwindcss(),

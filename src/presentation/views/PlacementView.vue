@@ -6,11 +6,13 @@ import { ArrowLeft } from '@lucide/vue';
 import ChoiceQuestionView from '@/presentation/components/ChoiceQuestionView.vue';
 import ConfirmDialog from '@/presentation/components/ConfirmDialog.vue';
 import StateMessage from '@/presentation/components/StateMessage.vue';
+import { useUnitTitle } from '@/presentation/composables/useUnitTitle';
 import { useBooksStore } from '@/presentation/stores/books';
 import { useCatalogStore } from '@/presentation/stores/catalog';
 import { usePlacementStore } from '@/presentation/stores/placement';
 
 const { t } = useI18n();
+const unitTitle = useUnitTitle();
 const books = useBooksStore();
 const catalog = useCatalogStore();
 const placement = usePlacementStore();
@@ -32,7 +34,7 @@ async function begin(): Promise<void> { if (!books.activeBookId) return; started
       <RouterLink class="icon-btn" :to="{ name: 'practice' }" :aria-label="t('quiz.backToPractice')"><ArrowLeft class="size-5 rtl:-scale-x-100" aria-hidden="true" /></RouterLink>
       <div class="min-w-0 flex-1">
         <h1 id="placement-title" class="text-sm font-medium text-muted">{{ t('placement.title') }}</h1>
-        <p v-if="view?.status === 'question'" class="text-sm tabular-nums"><bdi lang="en" dir="ltr">{{ view.unitTitle }}</bdi>, {{ t('placement.answered', { n: view.answered }) }}</p>
+        <p v-if="view?.status === 'question'" class="text-sm tabular-nums"><bdi lang="en" dir="ltr">{{ unitTitle(view.unitTitle) }}</bdi>, {{ t('placement.answered', { n: view.answered }) }}</p>
       </div>
     </header>
 
@@ -54,20 +56,20 @@ async function begin(): Promise<void> { if (!books.activeBookId) return; started
     <div v-else-if="view?.status === 'finished' && view.outcome" class="py-6">
       <h2 class="font-display text-title font-semibold">{{ t('placement.result.title') }}</h2>
       <p class="mt-2">
-        <template v-if="placement.preview?.startUnit">{{ t('placement.result.startAt') }} <bdi lang="en" dir="ltr"><strong class="font-semibold">{{ placement.preview.startUnit.title }}</strong></bdi>.</template>
+        <template v-if="placement.preview?.startUnit">{{ t('placement.result.startAt') }} <bdi lang="en" dir="ltr"><strong class="font-semibold">{{ unitTitle(placement.preview.startUnit.title) }}</strong></bdi>.</template>
         <template v-else>{{ t('placement.result.noStart') }}</template>
         {{ t('placement.result.confidence', { confidence: confidenceText, n: view.outcome.answered }) }}
       </p>
 
       <ul class="mt-5 space-y-3" :aria-label="t('placement.result.accuracyPerUnit')">
         <li v-for="row in rows" :key="row.id">
-          <div class="flex justify-between text-sm"><bdi lang="en" dir="ltr">{{ row.title }}</bdi><span class="tabular-nums">{{ Math.round(row.accuracy * 100) }}%</span></div>
+          <div class="flex justify-between text-sm"><bdi lang="en" dir="ltr">{{ unitTitle(row.title) }}</bdi><span class="tabular-nums">{{ Math.round(row.accuracy * 100) }}%</span></div>
           <div class="bar mt-1"><span :style="{ inlineSize: `${row.accuracy * 100}%` }" /></div>
         </li>
       </ul>
 
       <div v-if="placement.preview?.startUnit" class="mt-8 space-y-3">
-        <button type="button" class="btn btn-primary w-full" :disabled="placement.applied !== null" @click="placement.apply(false)">{{ t('placement.result.startFrom', { unit: placement.preview.startUnit.title }) }}</button>
+        <button type="button" class="btn btn-primary w-full" :disabled="placement.applied !== null" @click="placement.apply(false)">{{ t('placement.result.startFrom', { unit: unitTitle(placement.preview.startUnit.title) }) }}</button>
         <p class="text-sm text-muted">{{ t('placement.result.activeUnits', { n: placement.preview.activeUnitCount }) }}</p>
         <button type="button" class="btn w-full" :disabled="placement.applied !== null || placement.preview.wordsToMarkKnown === 0" @click="markDialog?.open()">{{ t('placement.result.markEarlier', { n: placement.preview.wordsToMarkKnown }) }}</button>
       </div>
@@ -79,6 +81,6 @@ async function begin(): Promise<void> { if (!books.activeBookId) return; started
       <RouterLink class="btn mt-6" :to="{ name: 'practice' }">{{ t('quiz.backToPractice') }}</RouterLink>
     </div>
 
-    <ConfirmDialog ref="markDialog" :title="t('placement.dialog.title')" :body="t('placement.dialog.body', { n: placement.preview?.wordsToMarkKnown ?? 0 })" :confirm-label="t('placement.dialog.confirm')" @confirm="placement.apply(true)" />
+    <ConfirmDialog ref="markDialog" :title="t('placement.result.dialog.title')" :body="t('placement.result.dialog.body', { n: placement.preview?.wordsToMarkKnown ?? 0 })" :confirm-label="t('placement.result.dialog.confirm')" @confirm="placement.apply(true)" />
   </section>
 </template>

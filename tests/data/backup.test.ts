@@ -65,26 +65,40 @@ describe('progress export and import', () => {
   });
 });
 
+function catchBackupError(fn: () => unknown): BackupError {
+  try {
+    fn();
+  } catch (error) {
+    expect(error).toBeInstanceOf(BackupError);
+    return error as BackupError;
+  }
+  throw new Error('Expected BackupError to be thrown');
+}
+
 describe('parseBackup validation', () => {
   it('rejects text that is not JSON', () => {
-    expect(() => parseBackup('not json')).toThrow(BackupError);
+    expect(catchBackupError(() => parseBackup('not json')).code).toBe('invalidJson');
   });
 
   it('rejects files from other apps and from newer versions', async () => {
     const valid = JSON.parse(await serialize(source)) as Record<string, unknown>;
-    expect(() => parseBackup(JSON.stringify({ ...valid, format: 'other' }))).toThrow('not a Easy Learn');
-    expect(() => parseBackup(JSON.stringify({ ...valid, version: 99 }))).toThrow('different version');
+    expect(catchBackupError(() => parseBackup(JSON.stringify({ ...valid, format: 'other' }))).code).toBe('notProgressFile');
+    expect(catchBackupError(() => parseBackup(JSON.stringify({ ...valid, version: 99 }))).code).toBe('unsupportedVersion');
   });
 
   it('rejects a file with a malformed record and says where', async () => {
     const valid = JSON.parse(await serialize(source)) as { data: { reviewCards: Record<string, unknown>[] } };
     valid.data.reviewCards[1] = { ...valid.data.reviewCards[1], ease: 'high' };
-    expect(() => parseBackup(JSON.stringify(valid))).toThrow('Entry 2 in review cards');
+    const error = catchBackupError(() => parseBackup(JSON.stringify(valid)));
+    expect(error.code).toBe('invalidEntry');
+    expect(error.values).toEqual({ list: 'reviewCards', index: 2 });
   });
 
   it('rejects a file with a missing section', async () => {
     const valid = JSON.parse(await serialize(source)) as { data: Record<string, unknown> };
     delete valid.data.dailyStats;
-    expect(() => parseBackup(JSON.stringify(valid))).toThrow('daily statistics');
+    const error = catchBackupError(() => parseBackup(JSON.stringify(valid)));
+    expect(error.code).toBe('missingList');
+    expect(error.values).toEqual({ list: 'dailyStats' });
   });
 });

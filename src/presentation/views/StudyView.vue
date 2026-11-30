@@ -33,9 +33,11 @@ const backTarget = computed(() => (isFavoritesRoute.value ? { name: 'favorites' 
 onMounted(async () => {
   const startWordId = typeof route.query.word === 'string' ? route.query.word : undefined;
   window.addEventListener('keydown', onKeydown);
-  if (route.name === 'study-favorites' && books.activeBookId) {
-    const bookId = books.activeBookId;
-    await study.open(() => container.study.loadFavorites(bookId), startWordId);
+  if (isFavoritesRoute.value) {
+    if (books.activeBookId) {
+      const bookId = books.activeBookId;
+      await study.open(() => container.study.loadFavorites(bookId), startWordId);
+    }
   } else {
     const unitId = String(route.params.unitId);
     await study.open(() => container.study.loadUnit(unitId), startWordId);
@@ -60,7 +62,7 @@ function refocus(event: MouseEvent): void {
 }
 
 function onKeydown(event: KeyboardEvent): void {
-  if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
+  if (study.finished || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
   const target = event.target;
   if (target instanceof HTMLElement && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))) return;
   switch (event.code) {

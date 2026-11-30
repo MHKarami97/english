@@ -4,24 +4,21 @@ import type { RouteHandlerCallback } from 'workbox-core';
 import { CacheableResponsePlugin } from 'workbox-cacheable-response';
 import { ExpirationPlugin } from 'workbox-expiration';
 import { cleanupOutdatedCaches, createHandlerBoundToURL, precacheAndRoute } from 'workbox-precaching';
-import { RangeRequestsPlugin } from 'workbox-range-requests';
+import { createPartialResponse, RangeRequestsPlugin } from 'workbox-range-requests';
 import { NavigationRoute, registerRoute } from 'workbox-routing';
-import { CacheFirst, NetworkFirst, NetworkOnly } from 'workbox-strategies';
+import { CacheFirst, NetworkOnly, StaleWhileRevalidate } from 'workbox-strategies';
 import { APP_CACHE_PREFIX, CURRENT_CACHES, CacheName, DOWNLOAD_REQUEST_HEADER } from './config/cacheNames';
+import { CONTENT_CDN_ORIGIN } from './config/contentSource';
 
 declare let self: ServiceWorkerGlobalScope;
 
-// دامنه هدف برای فایل‌های استاتیک
-const ASSET_DOMAIN = 'mhkarami97.github.io';
+const ASSET_DOMAIN = new URL(CONTENT_CDN_ORIGIN).hostname;
 
-// Regex ها را برای هماهنگی با مسیرهای جدید روی دامنه گیت‌هاب آپدیت می‌کنیم
-const AUDIO_PATH = /\/data\/old-books\/[^/]+\/audio\/.+\.(mp3|ogg|m4a|wav)$/i;
-const IMAGE_PATH = /\/data\/old-books\/[^/]+\/images\/.+\.(jpe?g|png|webp|avif|gif|svg)$/i;
-// فرض می‌کنیم books.json همچنان روی دامنه اصلی سرو می‌شود (sameOrigin) 
-// و data.json / media-manifest.json از گیت‌هاب می‌آیند. 
-// برای تفکیک بهتر، Regex را برای هر دو سناریو تنظیم می‌کنیم.
+const CDN_BOOK_PREFIX = /^\/gh\/MHKarami97\/english-word@[^/]+\/data\/old-books\/[^/]+/;
+const AUDIO_PATH = new RegExp(`${CDN_BOOK_PREFIX.source}\\/audio\\/.+\\.(mp3|ogg|m4a|wav)$`, 'i');
+const IMAGE_PATH = new RegExp(`${CDN_BOOK_PREFIX.source}\\/images\\/.+\\.(jpe?g|png|webp|avif|gif|svg)$`, 'i');
 const LOCAL_CONTENT_PATH = /\/data\/books\.json$/;
-const EXTERNAL_CONTENT_PATH = /\/data\/old-books\/[^/]+\/(data|media-manifest)\.json$/;
+const EXTERNAL_CONTENT_PATH = new RegExp(`${CDN_BOOK_PREFIX.source}\\/(data|media-manifest)\\.json$`);
 
 const THIRTY_DAYS = 60 * 60 * 24 * 30;
 
@@ -43,31 +40,39 @@ async function deleteObsoleteCaches(): Promise<void> {
   await Promise.all(names.filter((name) => name.startsWith(APP_CACHE_PREFIX) && !keep.has(name)).map((name) => caches.delete(name)));
 }
 
-// 1. Network Only for downloads
+// 1. Network Only for explicit bulk downloads (DownloadManager writes to CacheName.media directly)
 registerRoute(({ request }) => request.headers.has(DOWNLOAD_REQUEST_HEADER), new NetworkOnly());
 
-// 2. Audio Cache (Cross-Origin Support)
+// 2. Audio Cache (Explicit downloads first, otherwise bounded opportunistic cache)
+const playedAudio = new CacheFirst({
+  cacheName: CacheName.audioOpportunistic,
+  plugins: [
+    new RangeRequestsPlugin(),
+    new CacheableResponsePlugin({ statuses: [0, 200] }),
+    new ExpirationPlugin({ maxEntries: 500, maxAgeSeconds: THIRTY_DAYS, purgeOnQuotaError: true }),
+  ],
+});
+
+const audioHandler: RouteHandlerCallback = async (options) => {
+  const downloads = await caches.open(CacheName.media);
+  const downloaded = await downloads.match(options.request.url);
+  if (downloaded) {
+    return options.request.headers.has('range') ? createPartialResponse(options.request, downloaded) : downloaded;
+  }
+  return playedAudio.handle(options);
+};
+
 registerRoute(
-  // بررسی می‌کنیم که آیا درخواست به دامنه گیت‌هاب است و مسیر با الگو مطابقت دارد
   ({ url }) => url.hostname === ASSET_DOMAIN && AUDIO_PATH.test(url.pathname),
-  new CacheFirst({
-    cacheName: CacheName.media,
-    plugins: [
-      new RangeRequestsPlugin(), 
-      // اضافه کردن status 0 برای پشتیبانی از پاسخ‌های Opaque در درخواست‌های Cross-Origin
-      new CacheableResponsePlugin({ statuses: [0, 200] }),
-      { cacheWillUpdate: async () => null }
-    ],
-  }),
+  audioHandler,
 );
 
-// 3. Images Cache (Cross-Origin Support)
+// 3. Images Cache (Explicit downloads first, otherwise bounded opportunistic cache)
 const viewedImages = new CacheFirst({
   cacheName: CacheName.imagesOpportunistic,
   plugins: [
-    // پشتیبانی از status 0 برای تصاویر Cross-Origin
     new CacheableResponsePlugin({ statuses: [0, 200] }),
-    new ExpirationPlugin({ maxEntries: 400, maxAgeSeconds: THIRTY_DAYS, purgeOnQuotaError: true }),
+    new ExpirationPlugin({ maxEntries: 1000, maxAgeSeconds: THIRTY_DAYS, purgeOnQuotaError: true }),
   ],
 });
 
@@ -77,29 +82,27 @@ const imageHandler: RouteHandlerCallback = async (options) => {
 };
 
 registerRoute(
-  ({ url }) => url.hostname === ASSET_DOMAIN && IMAGE_PATH.test(url.pathname), 
-  imageHandler
+  ({ url }) => url.hostname === ASSET_DOMAIN && IMAGE_PATH.test(url.pathname),
+  imageHandler,
 );
 
-// 4. Content (JSON) Cache
-// 4.1 local books.json
+// 4. Content (JSON) Cache: instant cached response + background revalidation
 registerRoute(
   ({ url, sameOrigin }) => sameOrigin && LOCAL_CONTENT_PATH.test(url.pathname),
-  new NetworkFirst({
+  new StaleWhileRevalidate({
     cacheName: CacheName.content,
-    networkTimeoutSeconds: 4,
     plugins: [new CacheableResponsePlugin({ statuses: [200] })],
   }),
 );
 
-// 4.2 External data.json & media-manifest.json
 registerRoute(
   ({ url }) => url.hostname === ASSET_DOMAIN && EXTERNAL_CONTENT_PATH.test(url.pathname),
-  new NetworkFirst({
+  new StaleWhileRevalidate({
     cacheName: CacheName.content,
-    networkTimeoutSeconds: 4,
-    // در درخواست‌های CORS مبتنی بر fetch که با mode: 'cors' ارسال می‌شوند، وضعیت 200 برمی‌گردد
-    plugins: [new CacheableResponsePlugin({ statuses: [0, 200] })],
+    plugins: [
+      new CacheableResponsePlugin({ statuses: [200] }),
+      new ExpirationPlugin({ maxEntries: 30, maxAgeSeconds: THIRTY_DAYS }),
+    ],
   }),
 );
 

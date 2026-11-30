@@ -23,7 +23,7 @@ onMounted(() => input.value?.focus());
       <template v-else>
         <p class="text-sm text-muted">{{ t('quiz.listenAndType') }}</p>
         <button type="button" class="btn btn-primary mt-4 min-h-14 px-6" @click="emit('play')"><Volume2 class="size-5" aria-hidden="true" /> {{ t('quiz.playWord') }}</button>
-        <p v-if="showHints" class="mt-3 text-sm text-muted">{{ t('quiz.letters', question.answerLabel.length) }}</p>
+        <p v-if="showHints" class="mt-3 text-sm text-muted">{{ t('quiz.letters', { n: question.answerLabel.length }) }}</p>
       </template>
     </div>
     <form class="mt-4 flex gap-3" @submit.prevent="emit('submit', answer)">

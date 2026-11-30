@@ -509,7 +509,21 @@
   "today": {
     "errorTitle": "Could not plan today",
     "errorBody": "Your cards could not be read. Reload the page and try again.",
-    "lastSevenDays": "Last seven days"
+    "lastSevenDays": "Last seven days",
+    "weekAria": "Cards studied in the last seven days: {summary}"
+  },
+  "backupReminder": {
+    "body": "Your progress lives only on this device. It has been a while since you saved a copy.",
+    "backup": "Back up"
+  },
+  "importScreen": {
+    "offlineTitle": "No word lists saved yet",
+    "offlineBody": "The first launch needs a connection to save the words on this device. Connect once and try again.",
+    "errorTitle": "The word lists did not load",
+    "errorBody": "Something went wrong while reading the word lists. Check your connection and try again.",
+    "saving": "Saving your word lists on this device. This happens only once.",
+    "opening": "Opening your library.",
+    "progressLabel": "Import progress"
   },
   "media": {
     "unavailable": "Picture unavailable"

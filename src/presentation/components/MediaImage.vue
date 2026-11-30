@@ -1,10 +1,17 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 
-defineProps<{ src: string | null; width: number; height: number; eager?: boolean }>();
+const props = defineProps<{ src: string | null; width: number; height: number; eager?: boolean }>();
 const { t } = useI18n();
 const failed = ref(false);
+
+watch(
+  () => props.src,
+  () => {
+    failed.value = false;
+  },
+);
 </script>
 
 <template>
@@ -15,6 +22,7 @@ const failed = ref(false);
       :width="width"
       :height="height"
       :loading="eager ? 'eager' : 'lazy'"
+      crossorigin="anonymous"
       decoding="async"
       alt=""
       @error="failed = true"

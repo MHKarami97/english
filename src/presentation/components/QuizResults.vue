@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { RouterLink } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { Star } from '@lucide/vue';
@@ -12,6 +12,20 @@ const emit = defineEmits<{ again: []; reviewMistakes: [] }>();
 const { t } = useI18n();
 const favorites = ref(new Set<string>());
 const time = computed(() => { const seconds = Math.round(props.summary.durationMs / 1000); return seconds < 60 ? t('review.durationSec', { n: seconds }) : t('review.durationMin', { n: Math.floor(seconds / 60) }); });
+
+watch(
+  () => props.summary.missed,
+  async (missed) => {
+    if (missed.length === 0) {
+      favorites.value = new Set();
+      return;
+    }
+    const states = await container.progress.statesFor(missed);
+    favorites.value = new Set(missed.filter((word) => states.get(word.id)?.isFavorite).map((word) => word.id));
+  },
+  { immediate: true },
+);
+
 async function toggleFavorite(word: Word): Promise<void> { const state = await container.progress.toggleFavorite(word); const next = new Set(favorites.value); if (state.isFavorite) next.add(word.id); else next.delete(word.id); favorites.value = next; }
 </script>
 

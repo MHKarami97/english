@@ -41,6 +41,7 @@ export class LibraryService {
       total: totals.get(unit.id)?.total ?? 0,
       known: totals.get(unit.id)?.known ?? 0,
     }));
-    return { units: summaries, totalWords: words.length, knownWords: knownIds.length };
+    const knownWords = summaries.reduce((sum, item) => sum + item.known, 0);
+    return { units: summaries, totalWords: words.length, knownWords };
   }
 }

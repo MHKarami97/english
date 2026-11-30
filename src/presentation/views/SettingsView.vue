@@ -7,6 +7,7 @@ import type { ImportMode } from '@/data/backup/ProgressBackupService';
 import { STUDY_SETTING_LIMITS, type StudySettings } from '@/domain/study/models';
 import type { StorageUsage } from '@/infrastructure/storage/StorageEstimator';
 import ConfirmDialog from '@/presentation/components/ConfirmDialog.vue';
+import { useUnitTitle } from '@/presentation/composables/useUnitTitle';
 import { useBooksStore } from '@/presentation/stores/books';
 import { useCatalogStore } from '@/presentation/stores/catalog';
 import { useSettingsStore, type ThemeChoice } from '@/presentation/stores/settings';
@@ -19,6 +20,7 @@ declare const __APP_VERSION__: string;
 type NumericSetting = 'newPerDay' | 'maxReviewsPerDay' | 'dayRolloverHour';
 
 const { t, n } = useI18n();
+const unitTitle = useUnitTitle();
 const settings = useSettingsStore();
 const study = useStudySettingsStore();
 const catalog = useCatalogStore();
@@ -42,7 +44,10 @@ const locales: readonly Locale[] = ['fa', 'en'];
 const limits = STUDY_SETTING_LIMITS;
 const units = computed(() => catalog.snapshot?.units ?? []);
 const activeIds = computed(() => new Set(study.settings.activeUnitIds ?? units.value.map((summary) => summary.unit.id)));
-const resetUnitTitle = computed(() => units.value.find((summary) => summary.unit.id === resetUnitId.value)?.unit.title ?? '');
+const resetUnitTitle = computed(() => {
+  const raw = units.value.find((summary) => summary.unit.id === resetUnitId.value)?.unit.title ?? '';
+  return raw ? unitTitle(raw) : '';
+});
 
 const formatBytes = (bytes: number): string =>
   bytes >= 1024 ** 3 ? t('settings.storage.gb', { n: n(bytes / 1024 ** 3, { maximumFractionDigits: 1, minimumFractionDigits: 1 }) }) : t('settings.storage.mb', { n: n(bytes / 1024 ** 2, { maximumFractionDigits: 1, minimumFractionDigits: 1 }) });
@@ -234,7 +239,7 @@ async function confirmImport(): Promise<void> {
         <label class="min-w-0 flex-1 text-sm">
           <span class="text-muted">{{ t('settings.study.resetOneLabel') }}</span>
           <select v-model="resetUnitId" class="mt-1 min-h-11 w-full rounded-lg border border-line bg-surface px-3 text-ink">
-            <option v-for="summary in units" :key="summary.unit.id" :value="summary.unit.id">{{ summary.unit.title }}</option>
+            <option v-for="summary in units" :key="summary.unit.id" :value="summary.unit.id">{{ unitTitle(summary.unit.title) }}</option>
           </select>
         </label>
         <button type="button" class="btn" :disabled="!resetUnitId" @click="unitDialog?.open()">{{ t('settings.study.resetUnit') }}</button>

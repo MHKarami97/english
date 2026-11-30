@@ -2,6 +2,7 @@ import { RouterLinkStub, mount } from '@vue/test-utils';
 import { describe, expect, it } from 'vitest';
 import type { TodaySummary } from '@/application/TodayService';
 import TodayCard from '@/presentation/components/TodayCard.vue';
+import { createTestI18n } from '../helpers/i18n';
 
 const summary = (overrides: Partial<TodaySummary> = {}): TodaySummary => ({
   newAvailable: 4,
@@ -16,7 +17,11 @@ const summary = (overrides: Partial<TodaySummary> = {}): TodaySummary => ({
   ...overrides,
 });
 
-const mountCard = (value: TodaySummary) => mount(TodayCard, { props: { summary: value }, global: { stubs: { RouterLink: RouterLinkStub } } });
+const mountCard = (value: TodaySummary) =>
+  mount(TodayCard, {
+    props: { summary: value },
+    global: { plugins: [createTestI18n()], stubs: { RouterLink: RouterLinkStub } },
+  });
 
 describe('TodayCard', () => {
   it('shows the plan, the estimate and a start link', () => {

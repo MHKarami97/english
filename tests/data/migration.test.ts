@@ -36,7 +36,7 @@ describe('Dexie upgrade to the current version', () => {
     const db = new LexiDatabase(name);
     await db.open();
 
-    expect(db.verno).toBe(3);
+    expect(db.verno).toBe(4);
     expect(await db.userWordState.count()).toBe(2);
     expect((await db.userWordState.get('b:1:1'))?.favorite).toBe(1);
     expect((await db.settings.get('autoPlayOnFlip'))?.value).toBe(true);
@@ -45,6 +45,7 @@ describe('Dexie upgrade to the current version', () => {
     expect(await db.words.where('posTags').equals('v.').count()).toBe(1);
     expect(await db.quizSessions.count()).toBe(0);
     expect(await db.mistakes.count()).toBe(0);
+    expect(await db.downloadRecords.count()).toBe(0);
     db.close();
   });
 });

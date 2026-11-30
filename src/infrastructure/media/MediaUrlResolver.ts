@@ -1,10 +1,11 @@
+import { CONTENT_CDN_BASE, resolveContentUrl } from '@/config/contentSource';
 import type { BookRef, Unit, Word } from '@/domain/entities';
 import type { MediaLocator } from '@/domain/download/ports';
 
 export class MediaUrlResolver implements MediaLocator {
   private readonly paths = new Map<string, string>();
 
-  constructor(private readonly baseUrl: string = import.meta.env.BASE_URL) {}
+  constructor(private readonly contentBase: string = CONTENT_CDN_BASE) {}
 
   register(books: readonly BookRef[]): void {
     books.forEach((book) => this.paths.set(book.id, book.path));
@@ -25,6 +26,7 @@ export class MediaUrlResolver implements MediaLocator {
   preloadImage(url: string | null): void {
     if (!url) return;
     const image = new Image();
+    image.crossOrigin = 'anonymous';
     image.decoding = 'async';
     image.src = url;
   }
@@ -33,17 +35,16 @@ export class MediaUrlResolver implements MediaLocator {
   fileUrl(bookId: string, relativePath: string): string | null {
     const path = this.paths.get(bookId);
     if (!path || !relativePath) return null;
-    const encoded = relativePath.split('/').map(encodeURIComponent).join('/');
-    return new URL(`${this.baseUrl}${path}/${encoded}`, document.baseURI).href;
+    return resolveContentUrl(path, relativePath, this.contentBase);
   }
 
   bookPrefix(bookId: string): string | null {
     const path = this.paths.get(bookId);
-    return path ? new URL(`${this.baseUrl}${path}/`, document.baseURI).href : null;
+    return path ? resolveContentUrl(path, '', this.contentBase) : null;
   }
 
   private resolve(bookId: string, folder: 'audio' | 'images', file: string): string | null {
     const path = this.paths.get(bookId);
-    return path && file ? `${this.baseUrl}${path}/${folder}/${encodeURIComponent(file)}` : null;
+    return path && file ? resolveContentUrl(path, `${folder}/${file}`, this.contentBase) : null;
   }
 }

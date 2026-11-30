@@ -58,7 +58,7 @@ export const useDownloadsStore = defineStore('downloads', () => {
     try {
       const plan = await container.downloads.plan(id, unitIds);
       if (plan.missing.length === 0) {
-        notice.value = t('downloads.notices.alreadyCached');
+        notice.value = t('downloads.notices.alreadyAvailable');
         return;
       }
       const preflight = await container.downloads.preflight(plan);

@@ -15,6 +15,7 @@ export class AudioPlayer {
   private state: AudioState = { status: 'idle', url: null };
 
   constructor() {
+    this.element.crossOrigin = 'anonymous';
     this.element.preload = 'auto';
     this.element.addEventListener('ended', () => this.setState('idle', null));
     this.element.addEventListener('error', () => this.setState('error', this.state.url));
@@ -31,6 +32,7 @@ export class AudioPlayer {
 
   async play(url: string): Promise<boolean> {
     this.stop();
+    this.preload(url);
     this.element.src = url;
     this.setState('playing', url);
     try {

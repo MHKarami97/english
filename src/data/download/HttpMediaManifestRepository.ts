@@ -1,3 +1,4 @@
+import { CONTENT_CDN_BASE, resolveContentUrl } from '@/config/contentSource';
 import type { BookRepository } from '@/domain/contracts';
 import { ManifestUnavailableError } from '@/domain/download/errors';
 import type { MediaManifest } from '@/domain/download/models';
@@ -19,7 +20,7 @@ export class HttpMediaManifestRepository implements MediaManifestRepository {
 
   constructor(
     private readonly books: BookRepository,
-    private readonly baseUrl: string = import.meta.env.BASE_URL,
+    private readonly contentBase: string = CONTENT_CDN_BASE,
   ) {}
 
   get(bookId: string, options: { readonly fresh?: boolean } = {}): Promise<MediaManifest> {
@@ -41,7 +42,7 @@ export class HttpMediaManifestRepository implements MediaManifestRepository {
   private async load(bookId: string): Promise<MediaManifest> {
     const book = (await this.books.list()).find((candidate) => candidate.id === bookId);
     if (!book) throw new ManifestUnavailableError(bookId);
-    const response = await fetch(`${this.baseUrl}${book.path}/media-manifest.json`);
+    const response = await fetch(resolveContentUrl(book.path, 'media-manifest.json', this.contentBase));
     if (!response.ok) throw new ManifestUnavailableError(bookId);
     const body: unknown = await response.json();
     if (!isManifest(body)) throw new ManifestUnavailableError(bookId);

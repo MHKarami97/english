@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { computed } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { APP_NAME } from '@/config/app';
 import StateMessage from './StateMessage.vue';
 import { useBooksStore } from '@/presentation/stores/books';
 
+const { t } = useI18n();
 const books = useBooksStore();
 const importing = computed(() => books.phase === 'importing' && (books.progress?.total ?? 0) > 0);
 </script>
@@ -13,27 +15,23 @@ const importing = computed(() => books.phase === 'importing' && (books.progress?
     <StateMessage
       v-if="books.phase === 'error'"
       :kind="books.errorKind === 'offline' ? 'offline' : 'error'"
-      :title="books.errorKind === 'offline' ? 'No word lists saved yet' : 'The word lists did not load'"
-      :body="
-        books.errorKind === 'offline'
-          ? 'The first launch needs a connection to save the words on this device. Connect once and try again.'
-          : 'Something went wrong while reading the word lists. Check your connection and try again.'
-      "
+      :title="books.errorKind === 'offline' ? t('importScreen.offlineTitle') : t('importScreen.errorTitle')"
+      :body="books.errorKind === 'offline' ? t('importScreen.offlineBody') : t('importScreen.errorBody')"
     >
-      <button type="button" class="btn btn-primary" @click="books.bootstrap()">Try again</button>
+      <button type="button" class="btn btn-primary" @click="books.bootstrap()">{{ t('common.retry') }}</button>
     </StateMessage>
 
     <div v-else class="w-full" role="status">
       <p class="font-display text-title font-semibold">{{ APP_NAME }}</p>
       <p class="mt-2 text-muted">
-        {{ importing ? 'Saving your word lists on this device. This happens only once.' : 'Opening your library.' }}
+        {{ importing ? t('importScreen.saving') : t('importScreen.opening') }}
       </p>
       <progress
         v-if="importing"
         class="mt-6 block h-1 w-full accent-[var(--accent)]"
         :value="books.progress?.done"
         :max="books.progress?.total"
-        aria-label="Import progress"
+        :aria-label="t('importScreen.progressLabel')"
       />
       <div v-else class="mt-6 space-y-3" aria-hidden="true">
         <div class="skeleton h-4 w-3/4" />
