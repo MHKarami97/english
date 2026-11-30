@@ -33,7 +33,7 @@ const desktopItems = [
     <p class="hidden px-6 pt-8 pb-4 font-display text-xl font-semibold lg:block">{{ APP_NAME }}</p>
 
     <!-- Mobile floating pill dock -->
-    <div class="pointer-events-auto mx-2.5 mb-[max(0.55rem,env(safe-area-inset-bottom))] overflow-hidden rounded-2xl border border-line/80 bg-surface/92 px-1 py-1 shadow-lg backdrop-blur-md md:hidden">
+    <div class="pointer-events-auto mx-4 mb-[max(1rem,calc(env(safe-area-inset-bottom)+0.75rem))] overflow-hidden rounded-2xl border border-line/80 bg-surface/95 px-1.5 py-1 shadow-lg backdrop-blur-md md:hidden">
       <ul class="grid grid-cols-6 gap-0.5">
         <li v-for="item in mobileItems" :key="item.to" class="min-w-0">
           <RouterLink :to="item.to" class="nav-link nav-link-mobile">

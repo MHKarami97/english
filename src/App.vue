@@ -35,7 +35,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="relative flex h-dvh flex-col overflow-hidden md:h-auto md:min-h-svh md:flex-row md:overflow-visible">
+  <div class="relative flex h-full flex-col overflow-hidden md:h-auto md:min-h-svh md:flex-row md:overflow-visible">
     <NavBar v-if="books.phase === 'ready'" :hide-on-phone="immersive" />
     <div class="flex min-h-0 min-w-0 flex-1 flex-col md:block">
       <TopBar v-if="showTopBar" />
@@ -53,7 +53,7 @@ onMounted(() => {
         </p>
         <BackupReminderBanner v-if="books.phase === 'ready' && !immersive" />
         <main
-          class="pb-[calc(5.75rem+env(safe-area-inset-bottom))] md:pb-8"
+          class="pb-[calc(6.5rem+env(safe-area-inset-bottom))] md:pb-8"
           :class="{ 'max-md:pb-[env(safe-area-inset-bottom)]': immersive }"
         >
           <ImportScreen v-if="books.phase !== 'ready'" />

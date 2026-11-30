@@ -97,7 +97,8 @@
   }
   @media (max-width: 47.999rem) {
     html,
-    body {
+    body,
+    #app {
       height: 100%;
       overflow: hidden;
       overscroll-behavior: none;
