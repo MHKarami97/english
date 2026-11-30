@@ -10,7 +10,7 @@ const pwa = usePwaStore();
   <div
     v-if="pwa.needRefresh || pwa.offlineReady"
     role="status"
-    class="card fixed inset-x-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-30 flex flex-wrap items-center gap-3 p-4 md:start-auto md:end-6 md:bottom-6 md:max-w-sm"
+    class="card fixed inset-x-4 bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-40 flex flex-wrap items-center gap-3 p-4 md:start-auto md:end-6 md:bottom-6 md:max-w-sm"
   >
     <p class="min-w-0 flex-1 text-sm">
       {{ pwa.needRefresh ? t('update.ready') : t('update.offlineReady') }}

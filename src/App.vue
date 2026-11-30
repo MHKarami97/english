@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { RouterView, useRoute } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { WifiOff } from '@lucide/vue';
@@ -21,6 +21,11 @@ const pwa = usePwaStore();
 const online = useOnline();
 const immersive = computed(() => route.meta.immersive === true);
 const showTopBar = computed(() => books.phase === 'ready' && !immersive.value);
+const scrollContainer = ref<HTMLElement | null>(null);
+
+function resetMobileScroll() {
+  scrollContainer.value?.scrollTo({ top: 0 });
+}
 
 onMounted(() => {
   void settings.init();
@@ -30,33 +35,35 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="min-h-svh md:flex">
+  <div class="relative flex h-dvh flex-col overflow-hidden md:h-auto md:min-h-svh md:flex-row md:overflow-visible">
     <NavBar v-if="books.phase === 'ready'" :hide-on-phone="immersive" />
-    <div
-      class="min-w-0 flex-1 overflow-x-clip"
-      :class="{ 'pt-[calc(3.25rem+env(safe-area-inset-top))] md:pt-0': showTopBar }"
-    >
+    <div class="flex min-h-0 min-w-0 flex-1 flex-col md:block">
       <TopBar v-if="showTopBar" />
-      <p
-        v-if="!online"
-        role="status"
-        class="flex items-center gap-2 border-b border-line bg-surface px-4 py-2 text-sm text-muted"
+      <div
+        ref="scrollContainer"
+        class="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-y-contain [-webkit-overflow-scrolling:touch] md:overflow-visible"
       >
-        <WifiOff class="size-4 shrink-0" aria-hidden="true" />
-        {{ t('offline.banner') }}
-      </p>
-      <BackupReminderBanner v-if="books.phase === 'ready' && !immersive" />
-      <main
-        class="pb-[calc(5.75rem+env(safe-area-inset-bottom))] md:pb-8"
-        :class="{ 'max-md:pb-[env(safe-area-inset-bottom)]': immersive }"
-      >
-        <ImportScreen v-if="books.phase !== 'ready'" />
-        <RouterView v-else v-slot="{ Component, route: currentRoute }">
-          <Transition name="page" mode="out-in">
-            <component :is="Component" :key="`${books.dataVersion}:${currentRoute.path}`" />
-          </Transition>
-        </RouterView>
-      </main>
+        <p
+          v-if="!online"
+          role="status"
+          class="flex items-center gap-2 border-b border-line bg-surface px-4 py-2 text-sm text-muted"
+        >
+          <WifiOff class="size-4 shrink-0" aria-hidden="true" />
+          {{ t('offline.banner') }}
+        </p>
+        <BackupReminderBanner v-if="books.phase === 'ready' && !immersive" />
+        <main
+          class="pb-[calc(5.75rem+env(safe-area-inset-bottom))] md:pb-8"
+          :class="{ 'max-md:pb-[env(safe-area-inset-bottom)]': immersive }"
+        >
+          <ImportScreen v-if="books.phase !== 'ready'" />
+          <RouterView v-else v-slot="{ Component, route: currentRoute }">
+            <Transition name="page" mode="out-in" @before-enter="resetMobileScroll">
+              <component :is="Component" :key="`${books.dataVersion}:${currentRoute.path}`" />
+            </Transition>
+          </RouterView>
+        </main>
+      </div>
     </div>
     <UpdateToast />
   </div>

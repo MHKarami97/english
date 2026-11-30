@@ -8,7 +8,7 @@ const route = useRoute();
 </script>
 
 <template>
-  <header class="fixed inset-x-0 top-0 z-30 flex min-h-13 items-center justify-between gap-2 border-b border-line/80 bg-paper/92 px-3 pt-[env(safe-area-inset-top)] backdrop-blur-md [transform:translateZ(0)] md:sticky md:inset-x-auto md:z-10 md:px-8 md:pt-0">
+  <header class="z-20 flex min-h-13 shrink-0 items-center justify-between gap-2 border-b border-line/80 bg-paper/92 px-3 pt-[env(safe-area-inset-top)] backdrop-blur-md md:sticky md:top-0 md:z-10 md:px-8 md:pt-0">
     <div class="flex items-center gap-1">
       <RouterLink
         :to="{ name: 'search' }"
